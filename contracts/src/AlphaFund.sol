@@ -3,8 +3,9 @@ pragma solidity ^0.8.20;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-contract AlphaFund {
+contract AlphaFund is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     uint256 public constant PAYMENT_DELAY = 48 hours;
@@ -112,7 +113,7 @@ contract AlphaFund {
         emit PaymentCancelled(proposalId);
     }
 
-    function executePayment(uint256 proposalId) external onlyAdministrator {
+    function executePayment(uint256 proposalId) external nonReentrant onlyAdministrator {
         require(proposalId < proposalCount, "Invalid proposal");
 
         Proposal storage proposal = proposals[proposalId];

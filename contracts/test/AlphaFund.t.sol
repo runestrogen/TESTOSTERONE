@@ -5,6 +5,31 @@ import {Test} from "forge-std/Test.sol";
 import {AlphaFund} from "../src/AlphaFund.sol";
 import {TST} from "../src/TST.sol";
 
+contract ReentrantRecipient {
+    AlphaFund public fund;
+    uint256 public proposalId;
+    bool public reentrySucceeded;
+
+    constructor(address tstToken) {
+        fund = new AlphaFund(tstToken);
+    }
+
+    function schedule(uint256 _proposalId) external {
+        fund.schedulePayment(_proposalId);
+    }
+
+    function attack(uint256 _proposalId) external {
+        proposalId = _proposalId;
+        fund.executePayment(_proposalId);
+    }
+
+    receive() external payable {
+        (bool success,) = address(fund).call(abi.encodeWithSelector(fund.executePayment.selector, proposalId));
+
+        reentrySucceeded = success;
+    }
+}
+
 contract AlphaFundTest is Test {
     AlphaFund fund;
     TST token;
@@ -209,5 +234,27 @@ contract AlphaFundTest is Test {
     function testCannotExecuteNonexistentProposal() public {
         vm.expectRevert("Invalid proposal");
         fund.executePayment(999);
+    }
+
+    function testReentrantRecipientCannotExecutePaymentTwice() public {
+        ReentrantRecipient attacker = new ReentrantRecipient(address(token));
+        AlphaFund attackFund = attacker.fund();
+
+        vm.deal(address(attackFund), 2 ether);
+
+        uint256 id = attackFund.submitProposal(address(attacker), address(0), 1 ether, "Reentrancy test");
+
+        attacker.schedule(id);
+        vm.warp(block.timestamp + 48 hours);
+
+        attacker.attack(id);
+
+        assertEq(address(attacker).balance, 1 ether);
+        assertEq(address(attackFund).balance, 1 ether);
+        assertFalse(attacker.reentrySucceeded());
+
+        (,,,,,, AlphaFund.Status status) = attackFund.proposals(id);
+
+        assertEq(uint256(status), uint256(AlphaFund.Status.Executed));
     }
 }
