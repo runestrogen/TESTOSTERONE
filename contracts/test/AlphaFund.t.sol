@@ -176,4 +176,43 @@ contract AlphaFundTest is Test {
         vm.expectRevert("Invalid proposal");
         fund.schedulePayment(999);
     }
+
+    function testRejectsZeroRecipient() public {
+        vm.expectRevert("Invalid recipient");
+
+        fund.submitProposal(
+            address(0), address(0), 1 ether, "Invalid recipient"
+        );
+    }
+
+    function testRejectsZeroAmount() public {
+        vm.expectRevert("Amount must be positive");
+
+        fund.submitProposal(
+            recipient, address(0), 0, "Zero amount"
+        );
+    }
+
+    function testNonAdministratorCannotCancelPayment() public {
+        uint256 id = fund.submitProposal(
+            recipient, address(0), 1 ether, "Permission test"
+        );
+
+        fund.schedulePayment(id);
+
+        vm.prank(proposer);
+        vm.expectRevert("Not administrator");
+        fund.cancelPayment(id);
+    }
+
+    function testCannotCancelNonexistentProposal() public {
+        vm.expectRevert("Invalid proposal");
+        fund.cancelPayment(999);
+    }
+
+    function testCannotExecuteNonexistentProposal() public {
+        vm.expectRevert("Invalid proposal");
+        fund.executePayment(999);
+    }
+
 }
