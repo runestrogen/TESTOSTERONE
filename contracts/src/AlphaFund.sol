@@ -1,4 +1,3 @@
-
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
@@ -11,6 +10,8 @@ contract AlphaFund {
     uint256 public constant PAYMENT_DELAY = 48 hours;
 
     address public immutable administrator;
+    address public immutable tstToken;
+
     uint256 public proposalCount;
 
     enum Status {
@@ -50,21 +51,24 @@ contract AlphaFund {
         _;
     }
 
-    constructor() {
+    constructor(address _tstToken) {
+        require(_tstToken != address(0), "Invalid TST address");
+        require(_tstToken.code.length > 0, "TST must be contract");
+
         administrator = msg.sender;
+        tstToken = _tstToken;
     }
 
     receive() external payable {}
 
-    function submitProposal(
-        address recipient,
-        address token,
-        uint256 amount,
-        string calldata description
-    ) external returns (uint256) {
+    function submitProposal(address recipient, address token, uint256 amount, string calldata description)
+        external
+        returns (uint256)
+    {
         require(recipient != address(0), "Invalid recipient");
         require(amount > 0, "Amount must be positive");
         require(bytes(description).length > 0, "Description required");
+        require(token == address(0) || token == tstToken, "Unsupported token");
 
         uint256 proposalId = proposalCount++;
 
@@ -78,14 +82,7 @@ contract AlphaFund {
             status: Status.Pending
         });
 
-        emit ProposalSubmitted(
-            proposalId,
-            msg.sender,
-            recipient,
-            token,
-            amount,
-            description
-        );
+        emit ProposalSubmitted(proposalId, msg.sender, recipient, token, amount, description);
 
         return proposalId;
     }
@@ -127,16 +124,11 @@ contract AlphaFund {
         emit PaymentExecuted(proposalId);
 
         if (proposal.token == address(0)) {
-            (bool success, ) = payable(proposal.recipient).call{
-                value: proposal.amount
-            }("");
+            (bool success,) = payable(proposal.recipient).call{value: proposal.amount}("");
 
             require(success, "ETH payment failed");
         } else {
-            IERC20(proposal.token).safeTransfer(
-                proposal.recipient,
-                proposal.amount
-            );
+            IERC20(proposal.token).safeTransfer(proposal.recipient, proposal.amount);
         }
     }
 }
