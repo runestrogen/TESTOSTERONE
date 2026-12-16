@@ -1,0 +1,132 @@
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import {Test} from "forge-std/Test.sol";
+import {AlphaFund} from "../src/AlphaFund.sol";
+import {TST} from "../src/TST.sol";
+
+contract AlphaFundTest is Test {
+    AlphaFund fund;
+
+    address admin = address(this);
+    address proposer = address(0x1234);
+    address recipient = address(0x5678);
+
+    function setUp() public {
+        fund = new AlphaFund();
+    }
+
+    function testAdministratorIsDeployer() public view {
+        assertEq(fund.administrator(), admin);
+    }
+
+    function testAnyoneCanSubmitProposal() public {
+        vm.prank(proposer);
+
+        uint256 id = fund.submitProposal(
+            recipient, address(0), 1 ether, "Community event"
+        );
+
+        assertEq(id, 0);
+
+        (
+            address submittedBy,
+         address paymentRecipient,
+         address token,
+         uint256 amount,
+         uint256 executeAfter,
+         string memory description,
+         AlphaFund.Status status
+        ) = fund.proposals(id);
+
+        assertEq(submittedBy, proposer);
+        assertEq(paymentRecipient, recipient);
+        assertEq(token, address(0));
+        assertEq(amount, 1 ether);
+        assertEq(executeAfter, 0);
+        assertEq(description, "Community event");
+        assertEq(uint256(status), uint256(AlphaFund.Status.Pending));
+    }
+
+    function testPaymentRequires48HourDelay() public {
+        uint256 id = fund.submitProposal(
+            recipient, address(0), 1 ether, "Community event"
+        );
+
+        fund.schedulePayment(id);
+
+        vm.expectRevert("Delay not elapsed");
+        fund.executePayment(id);
+    }
+
+    function testAdministratorCanCancelScheduledPayment() public {
+        uint256 id = fund.submitProposal(
+            recipient, address(0), 1 ether, "Community event"
+        );
+
+        fund.schedulePayment(id);
+        fund.cancelPayment(id);
+
+        (, , , , , , AlphaFund.Status status) = fund.proposals(id);
+
+        assertEq(uint256(status), uint256(AlphaFund.Status.Cancelled));
+    }
+
+    function testNonAdministratorCannotSchedulePayment() public {
+        uint256 id = fund.submitProposal(
+            recipient, address(0), 1 ether, "Community event"
+        );
+
+        vm.prank(proposer);
+        vm.expectRevert("Not administrator");
+        fund.schedulePayment(id);
+    }
+
+    function createScheduledProposal(
+        address token,
+        uint256 amount
+    ) internal returns (uint256 id) {
+        id = fund.submitProposal(
+            recipient, token, amount, "Payment test"
+        );
+
+        fund.schedulePayment(id);
+        vm.warp(block.timestamp + 48 hours);
+    }
+
+    function testExecuteETHPayment() public {
+        vm.deal(address(fund), 2 ether);
+
+        uint256 id = createScheduledProposal(address(0), 1 ether);
+
+        uint256 beforeBalance = recipient.balance;
+        fund.executePayment(id);
+
+        assertEq(recipient.balance, beforeBalance + 1 ether);
+    }
+
+    function testExecuteTSTPayment() public {
+        TST token = new TST();
+
+        token.transfer(address(fund), 500 ether);
+
+        uint256 id = createScheduledProposal(address(token), 200 ether);
+
+        fund.executePayment(id);
+
+        assertEq(token.balanceOf(recipient), 200 ether);
+        assertEq(token.balanceOf(address(fund)), 300 ether);
+    }
+
+    function testRejectsEmptyDescription() public {
+        vm.expectRevert("Description required");
+
+        fund.submitProposal(
+            recipient,
+            address(0),
+                            1 ether,
+                            ""
+        );
+    }
+}
