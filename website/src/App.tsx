@@ -1,77 +1,1219 @@
+
+import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { Link, Routes, Route, Navigate } from 'react-router-dom'
+import { supabase } from './lib/supabase'
 import './App.css'
 
-function App() {
+type VerificationStatus = 'pending' | 'verified' | 'rejected'
+
+type PublicEntry = {
+  participant_number: number
+  wallet_display: string
+  entry_status: 'pending' | 'eligible'
+  x_liked_status: VerificationStatus
+  x_followed_status: VerificationStatus
+  x_reposted_status: VerificationStatus
+  x_wallet_commented_status: VerificationStatus
+  discord_joined_status: VerificationStatus
+}
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string
+          callback: (token: string) => void
+          'expired-callback'?: () => void
+          'error-callback'?: () => void
+          theme?: 'dark' | 'light' | 'auto'
+        }
+      ) => string
+      reset: (widgetId?: string) => void
+      remove: (widgetId: string) => void
+    }
+  }
+}
+
+function TurnstileWidget({
+  onToken,
+  resetKey,
+}: {
+  onToken: (token: string) => void
+  resetKey: number
+}) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const widgetIdRef = useRef<string | null>(null)
+  const onTokenRef = useRef(onToken)
+
+  onTokenRef.current = onToken
+
+  useEffect(() => {
+    const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
+
+    if (!siteKey || !containerRef.current) return
+
+      let cancelled = false
+
+      const renderWidget = () => {
+        if (
+          cancelled ||
+          !window.turnstile ||
+          !containerRef.current ||
+          widgetIdRef.current
+        ) {
+          return
+        }
+
+        widgetIdRef.current = window.turnstile.render(
+          containerRef.current,
+          {
+            sitekey: siteKey,
+            theme: 'dark',
+            callback: (token) => onTokenRef.current(token),
+                                                      'expired-callback': () => onTokenRef.current(''),
+                                                      'error-callback': () => onTokenRef.current(''),
+          }
+        )
+      }
+
+      let script = document.querySelector<HTMLScriptElement>(
+        'script[data-tst-turnstile]'
+      )
+
+      if (window.turnstile) {
+        renderWidget()
+      } else if (script) {
+        script.addEventListener('load', renderWidget)
+      } else {
+        script = document.createElement('script')
+        script.src =
+        'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+  script.async = true
+  script.defer = true
+  script.dataset.tstTurnstile = 'true'
+  script.addEventListener('load', renderWidget)
+  document.head.appendChild(script)
+      }
+
+      return () => {
+        cancelled = true
+        script?.removeEventListener('load', renderWidget)
+
+        if (widgetIdRef.current && window.turnstile) {
+          window.turnstile.remove(widgetIdRef.current)
+          widgetIdRef.current = null
+        }
+      }
+  }, [])
+
+  useEffect(() => {
+    if (widgetIdRef.current && window.turnstile) {
+      window.turnstile.reset(widgetIdRef.current)
+    }
+  }, [resetKey])
+
+  if (!import.meta.env.VITE_TURNSTILE_SITE_KEY) {
+    return <p>Security verification is not configured.</p>
+  }
+
+  return <div ref={containerRef} className="turnstile-container" />
+}
+
+function Navbar() {
   return (
-    <main>
     <nav className="navbar">
-    <div className="brand">
+    <Link className="brand" to="/">
     <span className="brand-mark">T</span>
     <span>TESTOSTERONE</span>
-    </div>
+    </Link>
 
     <div className="nav-links">
-    <a href="#about">ABOUT</a>
-    <a href="#token">TOKEN</a>
-    <a href="#community">COMMUNITY</a>
+    <Link to="/">HOME</Link>
+    <Link to="/tokenomics">TOKENOMICS</Link>
+    <Link to="/roadmap">ROADMAP</Link>
+    <Link to="/community">COMMUNITY</Link>
     </div>
 
-    <a className="nav-button" href="#token">EXPLORE TST</a>
+    <Link className="nav-button" to="/founders-50">
+    FOUNDERS 50
+    </Link>
     </nav>
+  )
+}
 
+function Footer() {
+  return (
+    <footer className="footer" id="community">
+    <span className="footer-brand">TESTOSTERONE</span>
+    <p>STRENGTH IS WEALTH.</p>
+    <small>© 2026 TESTOSTERONE. ALL RIGHTS RESERVED.</small>
+    </footer>
+  )
+}
+
+function Layout({ children }: { children: ReactNode }) {
+  return (
+    <>
+    <Navbar />
+    {children}
+    <Footer />
+    </>
+  )
+}
+
+function Home() {
+  return (
+    <Layout>
+    <main>
     <section className="hero">
     <div className="hero-content">
     <p className="eyebrow">THE CURRENCY OF CONVICTION</p>
-    <h1>STRENGTH<br />IS <span>WEALTH.</span></h1>
+
+    <h1>
+    STRENGTH
+    <br />
+    IS <span>WEALTH.</span>
+    </h1>
+
     <p className="hero-description">
-    A token built on confidence, competition, and a healthy
-    amount of internet-fueled testosterone.
+    A movement built on conviction, strength, and community.
+    Welcome to TESTOSTERONE.
     </p>
+
     <div className="hero-actions">
-    <a href="#token" className="gold-button">DISCOVER TST ↗</a>
-    <a href="#about" className="text-button">THE PHILOSOPHY</a>
+    <Link className="gold-button" to="/tokenomics">
+    EXPLORE TST
+    </Link>
+
+    <Link className="text-button" to="/whitepaper">
+    READ THE WHITEPAPER
+    </Link>
     </div>
     </div>
 
     <div className="hero-emblem">
     <div className="emblem-circle">
-    <span>T</span>
+    <span>TST</span>
     </div>
-    <p>EST. ON ETHEREUM</p>
-    </div>
-
-    <div className="hero-footer">
-    <span>BUILT DIFFERENT.</span>
-    <span>ETHEREUM · ERC-20</span>
-    <span>100,000,000 TST</span>
+    <p>STRENGTH IS WEALTH</p>
     </div>
     </section>
 
-    <section id="about" className="about">
-    <p className="eyebrow">01 — THE PHILOSOPHY</p>
-    <h2>NOT YOUR AVERAGE<br /> <span>MEME COIN.</span></h2>
+    <section className="about" id="about">
+    <p className="eyebrow">01 — THE MOVEMENT</p>
+    <h2>
+    BUILT ON <span>CONVICTION.</span>
+    </h2>
     <p>
-    TESTOSTERONE is a community-driven meme token inspired by
-    the culture of crypto, exaggerated confidence, and the
-    pursuit of legendary status.
+    TESTOSTERONE is more than a token. It is a community-driven
+    project built around strength, individuality, and shared ambition.
     </p>
     </section>
 
-    <section id="token" className="token">
+    <section className="token" id="token">
     <p className="eyebrow">02 — THE TOKEN</p>
-    <h2>MEET <span>TST.</span></h2>
+    <h2>
+    MEET <span>TST.</span>
+    </h2>
+
     <div className="token-stats">
-    <div><strong>100M</strong><span>FIXED SUPPLY</span></div>
-    <div><strong>ETH</strong><span>BLOCKCHAIN</span></div>
-    <div><strong>ERC-20</strong><span>TOKEN STANDARD</span></div>
+    <div>
+    <strong>100M</strong>
+    <span>FIXED SUPPLY</span>
     </div>
+
+    <div>
+    <strong>ETH</strong>
+    <span>BLOCKCHAIN</span>
+    </div>
+
+    <div>
+    <strong>ERC-20</strong>
+    <span>TOKEN STANDARD</span>
+    </div>
+    </div>
+
+    <Link className="gold-button" to="/tokenomics">
+    EXPLORE TOKENOMICS
+    </Link>
+    </section>
+    </main>
+    </Layout>
+  )
+}
+
+function Tokenomics() {
+  return (
+    <Layout>
+    <main className="subpage">
+    <p className="eyebrow">THE ECONOMICS</p>
+    <h1>
+    TOKEN<span>OMICS.</span>
+    </h1>
+
+    <p>100,000,000 TST — fixed total supply.</p>
+
+    <div className="token-stats">
+    <div>
+    <strong>100M</strong>
+    <span>TOTAL SUPPLY</span>
+    </div>
+
+    <div>
+    <strong>ETH</strong>
+    <span>BLOCKCHAIN</span>
+    </div>
+
+    <div>
+    <strong>ERC-20</strong>
+    <span>TOKEN STANDARD</span>
+    </div>
+    </div>
+    </main>
+    </Layout>
+  )
+}
+
+function Roadmap() {
+  return (
+    <Layout>
+    <main className="subpage">
+    <p className="eyebrow">THE JOURNEY</p>
+    <h1>
+    THE <span>ROADMAP.</span>
+    </h1>
+
+    <div className="roadmap-list">
+    <section>
+    <h2>PHASE 01 — FOUNDATION</h2>
+    <p>
+    Project identity, token development, and community foundations.
+    </p>
     </section>
 
-    <footer id="community">
-    <span className="footer-brand">TESTOSTERONE</span>
-    <p>STRENGTH IS WEALTH.</p>
-    <small>© 2026 TESTOSTERONE. ALL RIGHTS RESERVED.</small>
-    </footer>
+    <section>
+    <h2>PHASE 02 — COMMUNITY</h2>
+    <p>
+    Community growth, campaign activities, and project awareness.
+    </p>
+    </section>
+
+    <section>
+    <h2>PHASE 03 — LAUNCH</h2>
+    <p>Planned Ethereum mainnet launch in January 2027.</p>
+    </section>
+    </div>
     </main>
+    </Layout>
+  )
+}
+
+function Whitepaper() {
+  return (
+    <Layout>
+    <main className="subpage">
+    <p className="eyebrow">THE DOCUMENTATION</p>
+    <h1>
+    THE <span>WHITEPAPER.</span>
+    </h1>
+    <p>The official whitepaper will be published here when ready.</p>
+    </main>
+    </Layout>
+  )
+}
+
+function Community() {
+  return (
+    <Layout>
+    <main className="subpage">
+    <p className="eyebrow">JOIN THE MOVEMENT</p>
+    <h1>
+    THE <span>COMMUNITY.</span>
+    </h1>
+    <p>Our community links and social channels will be published here.</p>
+    </main>
+    </Layout>
+  )
+}
+
+function Founders50() {
+  const [entries, setEntries] = useState<PublicEntry[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [walletAddress, setWalletAddress] = useState('')
+  const [socialHandle, setSocialHandle] = useState('')
+  const [submissionUrl, setSubmissionUrl] = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
+  const [registering, setRegistering] = useState(false)
+  const [registrationMessage, setRegistrationMessage] = useState('')
+  const [registrationError, setRegistrationError] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    async function loadEntries() {
+      setLoading(true)
+      setError('')
+
+      const { data, error: supabaseError } = await supabase.rpc(
+        'get_tst_public_entries'
+      )
+
+      if (!active) return
+
+        if (supabaseError) {
+          console.error('Founders 50 Supabase error:', supabaseError)
+          setError(supabaseError.message)
+          setEntries([])
+        } else {
+          setEntries((data ?? []) as PublicEntry[])
+        }
+
+        setLoading(false)
+    }
+
+    loadEntries()
+
+    return () => {
+      active = false
+    }
+  }, [])
+  async function handleRegistration(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault()
+    setRegistrationMessage('')
+    setRegistrationError('')
+
+    if (!turnstileToken) {
+      setRegistrationError('Please complete the security verification.')
+      return
+    }
+
+    setRegistering(true)
+
+    try {
+      const { data, error: registrationSupabaseError } =
+      await supabase.functions.invoke('founders-50-register', {
+        body: {
+          walletAddress,
+          socialHandle,
+          submissionUrl,
+          turnstileToken,
+        },
+      })
+
+      if (registrationSupabaseError) {
+        let message = registrationSupabaseError.message
+
+        if (
+          'context' in registrationSupabaseError &&
+          registrationSupabaseError.context instanceof Response
+        ) {
+          const responseBody = await registrationSupabaseError.context
+          .clone()
+          .json()
+          .catch(() => null)
+
+          if (
+            responseBody &&
+            typeof responseBody.error === 'string'
+          ) {
+            message = responseBody.error
+          }
+        }
+
+        setRegistrationError(message)
+        setTurnstileToken('')
+        setTurnstileResetKey((key) => key + 1)
+        return
+      }
+
+      setRegistrationMessage(
+        data?.message ?? 'Your registration has been received.'
+      )
+
+      setWalletAddress('')
+      setSocialHandle('')
+      setSubmissionUrl('')
+      setTurnstileToken('')
+      setTurnstileResetKey((key) => key + 1)
+
+      // Refresh the public participant tracker.
+      const { data: refreshedEntries, error: refreshError } =
+      await supabase.rpc('get_tst_public_entries')
+
+      if (!refreshError) {
+        setEntries((refreshedEntries ?? []) as PublicEntry[])
+      }
+    } catch (err) {
+      console.error('Registration error:', err)
+      setRegistrationError(
+        'Something went wrong. Please try again.'
+      )
+      setTurnstileToken('')
+      setTurnstileResetKey((key) => key + 1)
+    } finally {
+      setRegistering(false)
+    }
+  }
+  const requirements = [
+    { key: 'x_liked_status', label: 'Liked post' },
+    { key: 'x_followed_status', label: 'Followed account' },
+    { key: 'x_reposted_status', label: 'Reposted post' },
+    { key: 'x_wallet_commented_status', label: 'Wallet comment' },
+    { key: 'discord_joined_status', label: 'Joined Discord' },
+  ] as const
+
+  function statusLabel(status: string) {
+    switch (status) {
+      case 'verified':
+        return 'Verified'
+      case 'eligible':
+        return 'Eligible'
+      case 'rejected':
+        return 'Rejected'
+      default:
+        return 'Pending'
+    }
+  }
+
+  function statusClass(status: string) {
+    return `status status-${status}`
+  }
+
+  return (
+    <Layout>
+    <main className="subpage founders-page">
+    <p className="eyebrow">THE FIRST 50</p>
+
+    <h1>
+    THE FOUNDERS <span>FIFTY.</span>
+    </h1>
+
+    <p>
+    The first 50 eligible participants will receive an entitlement
+    to claim 10,000 TST each at the planned January 2027 launch.
+    </p>
+
+    <div className="token-stats founders-stats">
+    <div>
+    <strong>50</strong>
+    <span>PARTICIPANTS</span>
+    </div>
+
+    <div>
+    <strong>10,000</strong>
+    <span>TST EACH</span>
+    </div>
+
+    <div>
+    <strong>500K</strong>
+    <span>TST RESERVED</span>
+    </div>
+    </div>
+
+    <h2>HOW TO PARTICIPATE</h2>
+
+    <div className="requirement-grid">
+    {[
+      'Like the official TST promotion post on X',
+      'Follow the official TST account on X',
+      'Repost the official TST promotion post',
+      'Comment with a public Solana wallet address',
+      'Join the official TST Discord',
+    ].map((requirement, index) => (
+      <div key={requirement}>
+      <strong>0{index + 1}</strong>
+      <p>{requirement}</p>
+      </div>
+    ))}
+    </div>
+    <section className="registration-section">
+    <h2>REGISTER YOUR WALLET</h2>
+
+    <p>
+    Submit your Solana wallet and X username to enter the Founders 50.
+    Your entry will be reviewed before eligibility is confirmed.
+    </p>
+
+    <form className="registration-form" onSubmit={handleRegistration}>
+    <label htmlFor="founders-wallet">SOLANA WALLET ADDRESS</label>
+    <input
+    id="founders-wallet"
+    type="text"
+    value={walletAddress}
+    onChange={(event) => setWalletAddress(event.target.value.trim())}
+    placeholder="Your public Solana wallet address"
+    maxLength={44}
+    autoComplete="off"
+    required
+    />
+
+    <label htmlFor="founders-x-handle">X USERNAME</label>
+    <input
+    id="founders-x-handle"
+    type="text"
+    value={socialHandle}
+    onChange={(event) => setSocialHandle(event.target.value.trim())}
+    placeholder="@username"
+    maxLength={16}
+    autoComplete="off"
+    required
+    />
+
+    <label htmlFor="founders-submission-url">
+    X POST LINK (OPTIONAL)
+    </label>
+    <input
+    id="founders-submission-url"
+    type="url"
+    value={submissionUrl}
+    onChange={(event) => setSubmissionUrl(event.target.value.trim())}
+    placeholder="https://x.com/..."
+    />
+
+    <div className="registration-security">
+    <TurnstileWidget
+    onToken={setTurnstileToken}
+    resetKey={turnstileResetKey}
+    />
+    </div>
+
+    {registrationError && (
+      <p className="registration-error" role="alert">
+      {registrationError}
+      </p>
+    )}
+
+    {registrationMessage && (
+      <p className="registration-success" role="status">
+      {registrationMessage}
+      </p>
+    )}
+
+    <button
+    className="gold-button"
+    type="submit"
+    disabled={registering || !turnstileToken}
+    >
+    {registering ? 'SUBMITTING...' : 'REGISTER FOR FOUNDERS 50'}
+    </button>
+    </form>
+    </section>
+    <h2>PARTICIPANT TRACKER</h2>
+
+    <p>
+    Follow participant registrations and verification progress
+    for the Founders 50.
+      </p>
+
+      <div className="tracker-section">
+      <div className="tracker-summary">
+      <span>PARTICIPANT PROGRESS</span>
+      <span>{entries.length} / 50 PARTICIPANTS</span>
+      </div>
+
+      {loading && (
+        <div className="tracker-empty">
+        Loading participant list...
+        </div>
+      )}
+
+      {!loading && error && (
+        <div className="tracker-empty tracker-error">
+        Unable to load the participant tracker: {error}
+        </div>
+      )}
+
+      {!loading && !error && entries.length === 0 && (
+        <div className="tracker-empty">
+        No participants have registered yet.
+        </div>
+      )}
+
+      {!loading && !error && entries.length > 0 && (
+        <div className="tracker-table-wrapper">
+        <table className="tracker-table">
+        <thead>
+        <tr>
+        <th>#</th>
+        <th>WALLET ADDRESS</th>
+
+        {requirements.map((requirement) => (
+          <th key={requirement.key}>
+          {requirement.label}
+          </th>
+        ))}
+
+        <th>ENTRY STATUS</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        {entries.map((entry) => (
+          <tr key={entry.participant_number}>
+          <td>{entry.participant_number}</td>
+
+          <td className="wallet-cell">
+          {entry.wallet_display}
+          </td>
+
+          {requirements.map((requirement) => {
+            const status = entry[requirement.key]
+
+            return (
+              <td key={requirement.key}>
+              <span className={statusClass(status)}>
+              {statusLabel(status)}
+              </span>
+              </td>
+            )
+          })}
+
+          <td>
+          <span className={statusClass(entry.entry_status)}>
+          {statusLabel(entry.entry_status)}
+          </span>
+          </td>
+          </tr>
+        ))}
+        </tbody>
+        </table>
+        </div>
+      )}
+      </div>
+
+      <p className="founders-disclaimer">
+      Never share your private keys or recovery phrase. Participation
+      requires only a public wallet address. The entitlement is
+      non-transferable before claiming. No payment is required.
+      </p>
+      </main>
+      </Layout>
+  )
+}
+
+
+
+
+function Admin() {
+  type AdminEntry = {
+    id: string
+    wallet_address: string
+    social_handle: string | null
+    status: 'pending' | 'eligible' | 'rejected'
+    submitted_at: string
+    notes: string | null
+    submission_url: string | null
+    x_liked_status: VerificationStatus
+    x_followed_status: VerificationStatus
+    x_reposted_status: VerificationStatus
+    x_wallet_commented_status: VerificationStatus
+    discord_joined_status: VerificationStatus
+  }
+
+  const [user, setUser] = useState<{ id: string; email?: string } | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [authorized, setAuthorized] = useState<boolean | null>(null)
+  const [error, setError] = useState('')
+  const [entries, setEntries] = useState<AdminEntry[]>([])
+  const [saving, setSaving] = useState(false)
+
+  const [wallet, setWallet] = useState('')
+  const [handle, setHandle] = useState('')
+  const [submissionUrl, setSubmissionUrl] = useState('')
+  const [notes, setNotes] = useState('')
+
+  const requirements = [
+    { key: 'x_liked_status', label: 'Liked X post' },
+    { key: 'x_followed_status', label: 'Followed X account' },
+    { key: 'x_reposted_status', label: 'Reposted X post' },
+    { key: 'x_wallet_commented_status', label: 'Wallet comment' },
+    { key: 'discord_joined_status', label: 'Joined Discord' },
+  ] as const
+
+  useEffect(() => {
+    let active = true
+
+    async function loadSession() {
+      const { data, error } = await supabase.auth.getSession()
+
+      if (!active) return
+
+        if (error) setError(error.message)
+          setUser(data.session?.user ?? null)
+          setLoading(false)
+    }
+
+    loadSession()
+
+    const { data: { subscription } } =
+    supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+      setAuthorized(null)
+      setEntries([])
+      setError('')
+    })
+
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+
+    async function checkAdmin() {
+      if (!user) {
+        setAuthorized(null)
+        return
+      }
+
+      const { data, error } = await supabase.rpc('is_tst_admin')
+
+      if (!active) return
+
+        if (error) {
+          setError(error.message)
+          setAuthorized(false)
+        } else {
+          setAuthorized(data === true)
+        }
+    }
+
+    checkAdmin()
+
+    return () => {
+      active = false
+    }
+  }, [user])
+
+  async function loadEntries() {
+    setSaving(true)
+    setError('')
+
+    const { data, error } = await supabase
+    .from('giveaway_entries')
+    .select('*')
+    .order('submitted_at', { ascending: true })
+
+    if (error) {
+      setError(error.message)
+    } else {
+      setEntries((data ?? []) as AdminEntry[])
+    }
+
+    setSaving(false)
+  }
+
+  useEffect(() => {
+    if (authorized === true) {
+      loadEntries()
+    }
+  }, [authorized])
+
+  async function handleGitHubLogin() {
+    setError('')
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'github',
+      options: {
+        redirectTo: `${window.location.origin}/admin`,
+      },
+    })
+
+    if (error) setError(error.message)
+  }
+
+  async function handleLogout() {
+    const { error } = await supabase.auth.signOut()
+
+    if (error) {
+      setError(error.message)
+      return
+    }
+
+    setUser(null)
+    setAuthorized(null)
+    setEntries([])
+  }
+
+  async function addParticipant(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const cleanWallet = wallet.trim()
+    const cleanHandle = handle.trim()
+
+    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(cleanWallet)) {
+      setError('Please enter a valid-looking Solana wallet address.')
+      return
+    }
+
+    if (!cleanHandle) {
+      setError('An X handle is required.')
+      return
+    }
+
+    setSaving(true)
+    setError('')
+
+    const { error } = await supabase
+    .from('giveaway_entries')
+    .insert({
+      wallet_address: cleanWallet,
+      social_handle: cleanHandle,
+      submission_url: submissionUrl.trim() || null,
+            notes: notes.trim() || null,
+            status: 'pending',
+    })
+
+    if (error) {
+      setError(error.message)
+    } else {
+      setWallet('')
+      setHandle('')
+      setSubmissionUrl('')
+      setNotes('')
+      await loadEntries()
+    }
+
+    setSaving(false)
+  }
+
+
+  async function updateEntry(
+    id: string,
+    field: string,
+    value: string
+  ) {
+    setSaving(true)
+    setError('')
+
+    const entry = entries.find(item => item.id === id)
+
+    if (!entry) {
+      setError('Participant not found. Please refresh and try again.')
+      setSaving(false)
+      return
+    }
+
+    if (field === 'status' && value === 'eligible') {
+      const requiredStatuses = [
+        entry.x_liked_status,
+        entry.x_followed_status,
+        entry.x_reposted_status,
+        entry.x_wallet_commented_status,
+        entry.discord_joined_status,
+      ]
+
+      if (!requiredStatuses.every(status => status === 'verified')) {
+        setError(
+          'Cannot mark this participant Eligible. All five requirements must be verified first.'
+        )
+        setSaving(false)
+        return
+      }
+    }
+
+    const updates: Record<string, string | null> = {
+      [field]: value,
+    }
+
+    const verificationTimestampFields: Record<string, string> = {
+      x_liked_status: 'x_liked_verified_at',
+      x_followed_status: 'x_followed_verified_at',
+      x_reposted_status: 'x_reposted_verified_at',
+      x_wallet_commented_status: 'x_wallet_commented_verified_at',
+      discord_joined_status: 'discord_joined_verified_at',
+    }
+
+    if (verificationTimestampFields[field]) {
+      updates[verificationTimestampFields[field]] =
+      value === 'verified' ? new Date().toISOString() : null
+    }
+
+    if (field === 'status') {
+      updates.verified_at =
+      value === 'eligible' ? new Date().toISOString() : null
+    }
+
+    const { error } = await supabase
+    .from('giveaway_entries')
+    .update(updates)
+    .eq('id', id)
+
+    if (error) {
+      setError(error.message)
+    } else {
+      await loadEntries()
+    }
+
+    setSaving(false)
+  }
+
+
+  async function deleteEntry(id: string) {
+    if (!window.confirm('Permanently delete this participant?')) return
+
+      setSaving(true)
+      setError('')
+
+      const { error } = await supabase
+      .from('giveaway_entries')
+      .delete()
+      .eq('id', id)
+
+      if (error) {
+        setError(error.message)
+      } else {
+        await loadEntries()
+      }
+
+      setSaving(false)
+  }
+
+  function statusClass(status: string) {
+    return `status status-${status}`
+  }
+
+  return (
+    <Layout>
+    <main className="subpage admin-page">
+    <p className="eyebrow">RESTRICTED ACCESS</p>
+
+    <h1>
+    ADMIN <span>TERMINAL.</span>
+    </h1>
+
+    {loading && <p>Checking authentication...</p>}
+
+    {!loading && !user && (
+      <section className="admin-login">
+      <h2>ADMIN SIGN IN</h2>
+      <p>Continue securely with your GitHub account.</p>
+
+      <button className="gold-button" onClick={handleGitHubLogin}>
+      CONTINUE WITH GITHUB
+      </button>
+      </section>
+    )}
+
+    {!loading && user && authorized === null && (
+      <p>Verifying administrator permissions...</p>
+    )}
+
+    {!loading && user && authorized === false && (
+      <section>
+      <p className="tracker-error">
+      Access denied. This account is not registered as a TST administrator.
+      </p>
+
+      <button className="gold-button" onClick={handleLogout}>
+      SIGN OUT
+      </button>
+      </section>
+    )}
+
+    {!loading && user && authorized === true && (
+      <>
+      <section className="admin-dashboard">
+      <div className="tracker-summary">
+      <span>ADMINISTRATOR SESSION</span>
+      <span>{user.email ?? 'GitHub account'}</span>
+      </div>
+
+      <div className="token-stats">
+      <div>
+      <strong>{entries.length}</strong>
+      <span>REGISTERED</span>
+      </div>
+      <div>
+      <strong>{entries.filter(e => e.status === 'eligible').length}</strong>
+      <span>ELIGIBLE</span>
+      </div>
+      <div>
+      <strong>{Math.max(0, 50 - entries.length)}</strong>
+      <span>SLOTS REMAINING</span>
+      </div>
+      </div>
+
+      <h2>ADD PARTICIPANT</h2>
+
+      <form className="admin-login" onSubmit={addParticipant}>
+      <label htmlFor="participant-wallet">SOLANA WALLET ADDRESS</label>
+      <input
+      id="participant-wallet"
+      value={wallet}
+      onChange={e => setWallet(e.target.value)}
+      placeholder="Enter public Solana wallet"
+      required
+      />
+
+      <label htmlFor="participant-handle">X HANDLE</label>
+      <input
+      id="participant-handle"
+      value={handle}
+      onChange={e => setHandle(e.target.value)}
+      placeholder="@username"
+      required
+      />
+
+      <label htmlFor="participant-url">SUBMISSION LINK (OPTIONAL)</label>
+      <input
+      id="participant-url"
+      type="url"
+      value={submissionUrl}
+      onChange={e => setSubmissionUrl(e.target.value)}
+      placeholder="https://x.com/..."
+      />
+
+      <label htmlFor="participant-notes">PRIVATE ADMIN NOTES (OPTIONAL)</label>
+      <textarea
+      id="participant-notes"
+      value={notes}
+      onChange={e => setNotes(e.target.value)}
+      placeholder="Internal verification notes..."
+      />
+
+      <button
+      className="gold-button"
+      type="submit"
+      disabled={saving}
+      >
+      {saving ? 'SAVING...' : 'ADD PARTICIPANT'}
+      </button>
+      </form>
+
+      <h2>PARTICIPANT MANAGEMENT</h2>
+
+      <div className="tracker-summary">
+      <span>REGISTERED PARTICIPANTS</span>
+      <button
+      className="gold-button"
+      onClick={loadEntries}
+      disabled={saving}
+      >
+      REFRESH
+      </button>
+      </div>
+
+      {entries.length === 0 && (
+        <div className="tracker-empty">
+        No participants registered yet.
+        </div>
+      )}
+
+      {entries.map((entry, index) => (
+        <section className="admin-entry" key={entry.id}>
+        <div className="tracker-summary">
+        <span>PARTICIPANT #{index + 1}</span>
+        <span className={statusClass(entry.status)}>
+        {entry.status}
+        </span>
+        </div>
+
+        <p><strong>WALLET</strong></p>
+        <p className="wallet-cell">{entry.wallet_address}</p>
+
+        <p><strong>X HANDLE</strong></p>
+        <p>{entry.social_handle || 'Not provided'}</p>
+
+        <p><strong>SUBMITTED</strong></p>
+        <p>{new Date(entry.submitted_at).toLocaleString()}</p>
+
+        <h3>VERIFICATION REQUIREMENTS</h3>
+
+        {requirements.map(requirement => (
+          <div className="admin-verification" key={requirement.key}>
+          <label>{requirement.label}</label>
+
+          <select
+          value={entry[requirement.key]}
+          onChange={e =>
+            updateEntry(entry.id, requirement.key, e.target.value)
+          }
+          disabled={saving}
+          >
+          <option value="pending">Pending</option>
+          <option value="verified">Verified</option>
+          <option value="rejected">Rejected</option>
+          </select>
+          </div>
+        ))}
+
+        <h3>ENTRY STATUS</h3>
+
+        <select
+        value={entry.status}
+        onChange={e =>
+          updateEntry(entry.id, 'status', e.target.value)
+        }
+        disabled={saving}
+        >
+        <option value="pending">Pending</option>
+        <option value="eligible">Eligible</option>
+        <option value="rejected">Rejected</option>
+        </select>
+
+        {entry.submission_url && (
+          <p>
+          <a href={entry.submission_url} target="_blank" rel="noreferrer">
+          VIEW SUBMISSION
+          </a>
+          </p>
+        )}
+
+        {entry.notes && (
+          <p><strong>PRIVATE NOTES:</strong> {entry.notes}</p>
+        )}
+
+        <button
+        className="gold-button"
+        onClick={() => deleteEntry(entry.id)}
+        disabled={saving}
+        >
+        DELETE PARTICIPANT
+        </button>
+        </section>
+      ))}
+
+      {error && (
+        <p className="tracker-error">{error}</p>
+      )}
+
+      <button className="gold-button" onClick={handleLogout}>
+      SIGN OUT
+      </button>
+      </section>
+      </>
+    )}
+
+    {error && !authorized && (
+      <p className="tracker-error">{error}</p>
+    )}
+    </main>
+    </Layout>
+  )
+}
+
+function App() {
+  return (
+    <Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/tokenomics" element={<Tokenomics />} />
+    <Route path="/roadmap" element={<Roadmap />} />
+    <Route path="/whitepaper" element={<Whitepaper />} />
+    <Route path="/community" element={<Community />} />
+    <Route path="/founders-50" element={<Founders50 />} />
+    <Route path="/admin" element={<Admin />} />
+    <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }
 

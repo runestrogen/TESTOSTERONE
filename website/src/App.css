@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
 
 :root {
@@ -26,6 +27,8 @@ a {
   color: inherit;
   text-decoration: none;
 }
+
+/* NAVIGATION */
 
 .navbar {
   height: 90px;
@@ -73,6 +76,8 @@ a {
   font-size: 10px;
   letter-spacing: 2px;
 }
+
+/* HERO */
 
 .hero {
   min-height: 720px;
@@ -189,6 +194,8 @@ h2 span {
   color: #8c8579;
 }
 
+/* ABOUT */
+
 .about {
   padding: 130px 15%;
   background: #eee9df;
@@ -210,6 +217,16 @@ h2 span {
   line-height: 2;
   font-size: 15px;
 }
+
+.about .eyebrow {
+  color: #806039;
+}
+
+.about h2 {
+  color: #171511;
+}
+
+/* TOKENOMICS */
 
 .token {
   padding: 120px 15%;
@@ -249,6 +266,8 @@ h2 span {
   color: #9c9589;
 }
 
+/* FOOTER */
+
 footer {
   padding: 70px 10%;
   background: #080808;
@@ -274,13 +293,229 @@ footer small {
   letter-spacing: 2px;
 }
 
+.footer {
+  border-top: 1px solid #28231b;
+}
+
+/* ADDITIONAL PAGES */
+
+.subpage {
+  min-height: 75vh;
+  padding: 120px 12%;
+  background:
+  radial-gradient(ellipse at 80% 15%, #30251755 0%, transparent 40%),
+  #0b0b0b;
+  color: var(--ivory);
+}
+
+.subpage > h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(55px, 8vw, 100px);
+  font-weight: 500;
+  line-height: 1;
+  margin: 30px 0;
+  letter-spacing: -2px;
+}
+
+.subpage > p:not(.eyebrow) {
+  color: #aaa49a;
+  max-width: 650px;
+  font-size: 15px;
+  line-height: 2;
+}
+
+.subpage h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 35px;
+  font-weight: 500;
+  margin-top: 75px;
+  color: var(--gold);
+}
+
+/* ROADMAP */
+
+.roadmap-list {
+  margin-top: 60px;
+  border-top: 1px solid #51432e;
+}
+
+.roadmap-list section {
+  padding: 30px 10px;
+  border-bottom: 1px solid #51432e;
+}
+
+.roadmap-list h2 {
+  margin: 0 0 12px;
+  font-size: 27px;
+}
+
+.roadmap-list p {
+  color: #aaa49a;
+  line-height: 1.8;
+}
+
+/* FOUNDERS 50 */
+
+.founders-page {
+  background:
+  radial-gradient(ellipse at 50% 0%, #30251766 0%, transparent 45%),
+  #0b0b0b;
+}
+
+.founders-stats {
+  margin: 65px 0;
+}
+
+.founders-stats div {
+  text-align: center;
+}
+
+.requirement-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid #51432e;
+  border-left: 1px solid #51432e;
+  margin-top: 35px;
+}
+
+.requirement-grid div {
+  padding: 30px;
+  border-right: 1px solid #51432e;
+  border-bottom: 1px solid #51432e;
+}
+
+.requirement-grid strong {
+  color: var(--gold);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+}
+
+.requirement-grid p {
+  color: #c3bbae;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* PUBLIC PARTICIPANT TRACKER */
+
+.tracker-table {
+  margin-top: 30px;
+  border: 1px solid #51432e;
+  overflow-x: auto;
+}
+
+.tracker-heading,
+.tracker-row {
+  display: grid;
+  grid-template-columns: 45px 150px 100px repeat(5, 100px);
+  gap: 12px;
+  align-items: center;
+  padding: 18px 20px;
+  min-width: 850px;
+}
+
+.tracker-heading {
+  background: #1b1813;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.tracker-row {
+  border-top: 1px solid #30291f;
+  color: #c3bbae;
+  font-size: 12px;
+}
+
+.tracker-row:nth-child(even) {
+  background: #100f0d;
+}
+
+.tracker-wallet {
+  font-family: monospace;
+  color: #eee5d5;
+}
+
+.tracker-status {
+  display: inline-block;
+  width: fit-content;
+  padding: 5px 8px;
+  border: 1px solid #51432e;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.status-verified,
+.status-eligible {
+  color: #b9c99b;
+  border-color: #596747;
+}
+
+.status-rejected {
+  color: #d58c83;
+  border-color: #75443d;
+}
+
+.status-pending {
+  color: #b5a17c;
+}
+
+.tracker-empty {
+  padding: 50px 20px;
+  text-align: center;
+  color: #8c8579;
+  font-size: 13px;
+}
+
+.founders-disclaimer {
+  margin-top: 65px;
+  padding: 35px;
+  border: 1px solid #51432e;
+  background: #15120e;
+  color: #aaa49a;
+  font-size: 13px;
+  line-height: 2;
+}
+
+/* NAVIGATION IMPROVEMENTS */
+
+.navbar a {
+  transition: color .2s ease, background .2s ease;
+}
+
+.navbar a:hover {
+  color: var(--gold);
+}
+
+.nav-button:hover {
+  background: var(--gold);
+  color: #090909;
+}
+
+/* RESPONSIVE LAYOUT */
+
 @media (max-width: 750px) {
   .navbar {
-    padding: 0 6%;
+    height: auto;
+    min-height: 80px;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 18px 6%;
+  }
+
+  .brand {
+    font-size: 11px;
+    letter-spacing: 2px;
   }
 
   .nav-links {
     display: none;
+  }
+
+  .nav-button {
+    padding: 11px 13px;
+    font-size: 9px;
   }
 
   .hero {
@@ -319,14 +554,236 @@ footer small {
   .token-stats div:last-child {
     border-bottom: none;
   }
-}
-.about .eyebrow {
-  color: #806039;
-}
-.about h2 {
-  color: #171511;
+
+  .subpage {
+    padding: 85px 8%;
+  }
+
+  .subpage > h1 {
+    font-size: clamp(48px, 13vw, 75px);
+  }
+
+  .requirement-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .founders-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .founders-stats div {
+    border-right: none;
+    border-bottom: 1px solid #51432e;
+  }
+
+  .founders-stats div:last-child {
+    border-bottom: none;
+  }
 }
 
-.about h2 span {
-  color: #987544;
+/* =================================
+ *   TST ADMIN DASHBOARD
+ * ================================= */
+
+.admin-dashboard {
+  width: 100%;
+  margin-top: 40px;
+}
+
+.admin-dashboard h2 {
+  margin-top: 65px;
+  margin-bottom: 25px;
+}
+
+.admin-login {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 650px;
+  margin: 25px 0 50px;
+}
+
+.admin-login label {
+  display: block;
+  margin-top: 12px;
+  color: #c6a667;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.admin-login input,
+.admin-login textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px 16px;
+  background: #111;
+  border: 1px solid rgba(198, 166, 103, 0.3);
+  border-radius: 0;
+  color: #eee;
+  font: inherit;
+  font-size: 14px;
+}
+
+.admin-login input:focus,
+.admin-login textarea:focus {
+  outline: none;
+  border-color: #c6a667;
+}
+
+.admin-login textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.admin-login button {
+  align-self: flex-start;
+  margin-top: 15px;
+}
+
+.admin-entry {
+  margin: 25px 0;
+  padding: 25px;
+  border: 1px solid rgba(198, 166, 103, 0.25);
+  background: rgba(198, 166, 103, 0.025);
+}
+
+.admin-entry h3 {
+  margin-top: 35px;
+  color: #c6a667;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+}
+
+.admin-entry p {
+  overflow-wrap: anywhere;
+}
+
+.admin-entry select {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 350px;
+  padding: 12px;
+  background: #111;
+  border: 1px solid rgba(198, 166, 103, 0.3);
+  color: #eee;
+  font: inherit;
+}
+
+.admin-verification {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(198, 166, 103, 0.12);
+}
+
+.admin-verification label {
+  color: #ccc;
+  font-size: 13px;
+}
+
+.admin-entry button {
+  margin-top: 25px;
+}
+
+.admin-dashboard button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .admin-verification {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .admin-entry {
+    padding: 16px;
+  }
+
+  .admin-login {
+    max-width: 100%;
+  }
+}
+/* FOUNDERS 50 REGISTRATION */
+
+.registration-section {
+  margin: 70px 0;
+  padding: 40px;
+  border: 1px solid #51432e;
+  background: #100f0d;
+}
+
+.registration-section > p {
+  color: #aaa49a;
+  line-height: 1.7;
+  max-width: 650px;
+}
+
+.registration-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 650px;
+  margin-top: 30px;
+}
+
+.registration-form label {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.registration-form input {
+  width: 100%;
+  padding: 15px;
+  color: var(--ivory);
+  background: #090909;
+  border: 1px solid #51432e;
+  font: inherit;
+  outline: none;
+}
+
+.registration-form input:focus {
+  border-color: var(--gold);
+}
+
+.registration-form button {
+  align-self: flex-start;
+  margin-top: 15px;
+  border: none;
+  cursor: pointer;
+}
+
+.registration-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.registration-security {
+  margin: 12px 0;
+  min-height: 65px;
+}
+
+.registration-error {
+  color: #d58c83;
+}
+
+.registration-success {
+  color: #b9c99b;
+}
+
+@media (max-width: 600px) {
+  .registration-section {
+    padding: 24px 18px;
+  }
+
+  .registration-form button {
+    width: 100%;
+  }
 }
