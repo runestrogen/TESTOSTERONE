@@ -91,6 +91,8 @@ contract AlphaFund {
     }
 
     function schedulePayment(uint256 proposalId) external onlyAdministrator {
+        require(proposalId < proposalCount, "Invalid proposal");
+
         Proposal storage proposal = proposals[proposalId];
 
         require(proposal.status == Status.Pending, "Not pending");
@@ -102,6 +104,8 @@ contract AlphaFund {
     }
 
     function cancelPayment(uint256 proposalId) external onlyAdministrator {
+        require(proposalId < proposalCount, "Invalid proposal");
+
         Proposal storage proposal = proposals[proposalId];
 
         require(proposal.status == Status.Scheduled, "Not scheduled");
@@ -112,6 +116,8 @@ contract AlphaFund {
     }
 
     function executePayment(uint256 proposalId) external onlyAdministrator {
+        require(proposalId < proposalCount, "Invalid proposal");
+
         Proposal storage proposal = proposals[proposalId];
 
         require(proposal.status == Status.Scheduled, "Not scheduled");

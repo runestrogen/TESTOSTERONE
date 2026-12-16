@@ -17,6 +17,18 @@ contract AlphaFundTest is Test {
         fund = new AlphaFund();
     }
 
+    function createScheduledProposal(
+        address token,
+        uint256 amount
+    ) internal returns (uint256 id) {
+        id = fund.submitProposal(
+            recipient, token, amount, "Payment test"
+        );
+
+        fund.schedulePayment(id);
+        vm.warp(block.timestamp + 48 hours);
+    }
+
     function testAdministratorIsDeployer() public view {
         assertEq(fund.administrator(), admin);
     }
@@ -83,18 +95,6 @@ contract AlphaFundTest is Test {
         fund.schedulePayment(id);
     }
 
-    function createScheduledProposal(
-        address token,
-        uint256 amount
-    ) internal returns (uint256 id) {
-        id = fund.submitProposal(
-            recipient, token, amount, "Payment test"
-        );
-
-        fund.schedulePayment(id);
-        vm.warp(block.timestamp + 48 hours);
-    }
-
     function testExecuteETHPayment() public {
         vm.deal(address(fund), 2 ether);
 
@@ -123,10 +123,57 @@ contract AlphaFundTest is Test {
         vm.expectRevert("Description required");
 
         fund.submitProposal(
-            recipient,
-            address(0),
-                            1 ether,
-                            ""
+            recipient, address(0), 1 ether, ""
         );
+    }
+
+    function testNonAdministratorCannotExecutePayment() public {
+        uint256 id = createScheduledProposal(address(0), 1 ether);
+
+        vm.deal(address(fund), 2 ether);
+
+        vm.prank(proposer);
+        vm.expectRevert("Not administrator");
+        fund.executePayment(id);
+    }
+
+    function testCancelledPaymentCannotExecute() public {
+        uint256 id = fund.submitProposal(
+            recipient, address(0), 1 ether, "Cancelled payment"
+        );
+
+        fund.schedulePayment(id);
+        fund.cancelPayment(id);
+        vm.warp(block.timestamp + 48 hours);
+
+        vm.expectRevert("Not scheduled");
+        fund.executePayment(id);
+    }
+
+    function testPaymentCannotExecuteTwice() public {
+        vm.deal(address(fund), 2 ether);
+
+        uint256 id = createScheduledProposal(address(0), 1 ether);
+
+        fund.executePayment(id);
+
+        vm.expectRevert("Not scheduled");
+        fund.executePayment(id);
+    }
+
+    function testInsufficientETHRevertsSafely() public {
+        uint256 id = createScheduledProposal(address(0), 1 ether);
+
+        vm.expectRevert("ETH payment failed");
+        fund.executePayment(id);
+
+        (, , , , , , AlphaFund.Status status) = fund.proposals(id);
+
+        assertEq(uint256(status), uint256(AlphaFund.Status.Scheduled));
+    }
+
+    function testCannotScheduleNonexistentProposal() public {
+        vm.expectRevert("Invalid proposal");
+        fund.schedulePayment(999);
     }
 }
