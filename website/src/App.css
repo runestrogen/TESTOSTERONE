@@ -77,6 +77,19 @@ a {
   letter-spacing: 2px;
 }
 
+.nav-menu-button {
+  display: none;
+  margin-left: auto;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  padding: 11px 13px;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
 /* HERO */
 
 .hero {
@@ -509,8 +522,21 @@ footer small {
     letter-spacing: 2px;
   }
 
+  .nav-menu-button {
+    display: inline-block;
+  }
+
   .nav-links {
     display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    gap: 18px;
+    order: 4;
+    padding-top: 8px;
+  }
+
+  .nav-links.is-open {
+    display: flex;
   }
 
   .nav-button {
