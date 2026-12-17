@@ -1,4 +1,5 @@
-
+import CryptoTerm from "./components/CryptoTerm";
+import { glossary } from "./data/glossary";
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, Routes, Route, Navigate } from 'react-router-dom'
@@ -131,10 +132,12 @@ function Navbar() {
     </Link>
 
     <div className="nav-links">
+    <Link to="/glossary">GLOSSARY</Link>
     <Link to="/">HOME</Link>
     <Link to="/tokenomics">TOKENOMICS</Link>
     <Link to="/roadmap">ROADMAP</Link>
     <Link to="/community">COMMUNITY</Link>
+    <Link to="/terms">TERMS</Link>
     </div>
 
     <Link className="nav-button" to="/founders-50">
@@ -256,6 +259,13 @@ function Tokenomics() {
 
     <p>100,000,000 TST — fixed total supply.</p>
 
+    <p>
+    TST is a <CryptoTerm term="token" /> built for the
+    <CryptoTerm term="ethereum" /> network. It follows the
+    <CryptoTerm term="erc-20" /> standard, which allows compatible
+    wallets and applications to interact with it.
+    </p>
+
     <div className="token-stats">
     <div>
     <strong>100M</strong>
@@ -325,6 +335,331 @@ function Whitepaper() {
   )
 }
 
+function Glossary() {
+  const [search, setSearch] = useState("");
+
+  const terms = Object.entries(glossary).filter(([key, definition]) => {
+    const query = search.toLowerCase();
+
+    return (
+      key.toLowerCase().includes(query) ||
+      definition.title.toLowerCase().includes(query) ||
+      definition.short.toLowerCase().includes(query) ||
+      definition.detail.toLowerCase().includes(query)
+    );
+  });
+
+  return (
+    <Layout>
+    <main className="subpage glossary-page">
+    <p className="eyebrow">THE KNOWLEDGE BASE</p>
+
+    <h1>
+    THE <span>GLOSSARY.</span>
+    </h1>
+
+    <p>
+    New to crypto? Explore our beginner-friendly explanations
+    of blockchain, tokens, trading, and the TST ecosystem.
+    </p>
+
+    <input
+    type="search"
+    className="glossary-search"
+    placeholder="Search crypto terms..."
+    value={search}
+    onChange={(event) => setSearch(event.target.value)}
+    />
+
+    <div className="glossary-list">
+    {terms.map(([key, definition]) => (
+      <article className="glossary-entry" key={key}>
+      <h2>{definition.title}</h2>
+      <p>{definition.short}</p>
+      <p>{definition.detail}</p>
+      <p className="glossary-example">
+      <strong>Example:</strong> {definition.example}
+      </p>
+      </article>
+    ))}
+    </div>
+
+    {terms.length === 0 && (
+      <p>No matching terms found.</p>
+    )}
+
+    </main>
+    </Layout>
+  );
+}
+
+function Terms() {
+  return (
+    <Layout>
+    <main className="subpage terms-page">
+    <p className="eyebrow">THE LEGAL FRAMEWORK</p>
+
+    <h1>
+    TERMS <span>& CONDITIONS.</span>
+    </h1>
+
+    <p>Last updated: December 16, 2026</p>
+
+    <p>
+    These Terms & Conditions govern access to the TESTOSTERONE
+    (TST) website, community, token-related information, and
+    promotional activities. By participating in the TST
+    community or applicable promotions, you acknowledge that
+    you have read and understood these terms.
+    </p>
+
+    <section>
+    <h2>01. General Terms</h2>
+    <p>
+    TESTOSTERONE (TST) is a cryptocurrency project intended
+    to build a community around its digital token and
+    associated ecosystem.
+    </p>
+    <p>
+    These terms apply to visitors, community members,
+    giveaway participants, and individuals interacting
+    with TST-related services. Additional terms may apply
+    to specific promotions or services.
+    </p>
+    <p>
+    Nothing on this website constitutes an offer to sell
+    securities, investment advice, financial advice, or
+    a solicitation to purchase any financial product.
+    </p>
+    </section>
+
+    <section>
+    <h2>02. Token Information</h2>
+    <p>
+    TST is the token symbol used by the project. The
+    Ethereum token contract source defines the following:
+    </p>
+    <ul>
+    <li>Name: TESTOSTERONE</li>
+    <li>Symbol: TST</li>
+    <li>Network: Ethereum</li>
+    <li>Standard: ERC-20</li>
+    <li>Decimals: 18</li>
+    <li>Initial supply defined in source: 100,000,000 TST</li>
+    </ul>
+    <p>
+    The Ethereum contract source defines an initial
+    supply of 100 million tokens and does not include
+    a public function for creating additional tokens.
+    Contract deployment and verification details must
+    be checked independently.
+    </p>
+    <p>
+    Any TST token associated with another blockchain,
+    including Solana, must be distinguished from the
+    Ethereum token unless an official migration,
+    bridging, or interoperability arrangement is
+    formally announced.
+      </p>
+      </section>
+
+      <section>
+      <h2>03. Token Allocation</h2>
+      <p>
+      Token allocation describes how the total token
+      supply is designated for different purposes,
+      including community distribution, liquidity,
+      development, and project reserves.
+      </p>
+      <p>
+      Official allocation figures will be published
+      separately once finalized. No allocation percentage
+      should be considered confirmed unless it appears
+      in an official project announcement or allocation
+      document.
+      </p>
+      </section>
+
+      <section>
+      <h2>04. Founders 50 Giveaway</h2>
+
+      <p>
+      The Founders 50 promotion recognizes the first 50
+      participants who successfully complete all published
+      participation requirements and pass verification.
+      </p>
+
+      <ul>
+      <li>Maximum eligible participants: 50</li>
+      <li>Entitlement: 10,000 TST per eligible participant</li>
+      <li>Total reserved giveaway amount: 500,000 TST</li>
+      </ul>
+
+      <p>
+      To qualify, participants must:
+      </p>
+
+      <ul>
+      <li>Like the official TST announcement on X.</li>
+      <li>Follow the official TST account on X.</li>
+      <li>Repost the official announcement.</li>
+      <li>Comment on the announcement with a public Solana wallet address.</li>
+      <li>Join the official TST Discord community.</li>
+      <li>Complete the official giveaway registration process.</li>
+      </ul>
+
+      <p>
+      Participants are considered in the order their
+      completed entries are received. A place is awarded
+      only after the submitted requirements have been
+      successfully verified. The first 50 participants
+      to pass verification will qualify.
+      </p>
+
+      <p>
+      Submitting an entry does not reserve a place.
+      Incomplete, inaccurate, duplicate, fraudulent,
+      or unverifiable entries may be rejected. If an
+      entry is rejected, the next qualifying participant
+      in the submission order may be considered.
+      </p>
+
+      <p>
+      Each participant may receive only one giveaway
+      entitlement. The project may request additional
+      information reasonably necessary to verify
+      participation and eligibility.
+      </p>
+
+      <p>
+      The Solana wallet address submitted in the X
+      comment is used as an entry identifier. It is
+      not necessarily the receiving address for the
+      Ethereum distribution. Eligible participants
+      will receive separate instructions for providing
+      a compatible Ethereum receiving address.
+      </p>
+
+      <p>
+      The public promotion tracker may display participant
+      entries and their verification progress. It does
+      not guarantee eligibility or entitlement until
+      verification is complete.
+      </p>
+      </section>
+
+        <section>
+
+        <section>
+        <h2>10. Privacy & Personal Information</h2>
+
+        <p>
+        Information submitted through TST website forms and
+        promotional activities may be collected and processed
+        for purposes including registration, eligibility
+          verification, fraud prevention, community administration,
+          and token distribution.
+          </p>
+
+          <p>
+          This information may include public wallet addresses,
+          social media usernames, Discord identifiers, and
+          information voluntarily submitted by participants.
+          </p>
+
+          <p>
+          Public wallet addresses and blockchain transactions
+          are generally visible to anyone using the relevant
+          blockchain network. Participants should not submit
+          private keys, recovery phrases, passwords, or other
+          confidential credentials.
+          </p>
+
+          <p>
+          Personal information will be handled in accordance
+          with the project's applicable privacy practices
+          and relevant privacy legislation. A separate Privacy
+          Policy will explain collection, use, storage, retention,
+          disclosure, and participant rights.
+          </p>
+          </section>
+
+          <section>
+          <h2>11. Intellectual Property</h2>
+
+          <p>
+          Unless otherwise stated, the TST website, branding,
+          logos, graphics, written materials, and original
+          project content are owned by or used with permission
+          by the TST project.
+          </p>
+
+          <p>
+          Visitors may share publicly available project
+          information for personal and informational purposes,
+          provided that the material is not misrepresented,
+          altered to create misleading claims, or presented
+          as an official endorsement without permission.
+          </p>
+          </section>
+
+          <section>
+          <h2>12. Third-Party Services</h2>
+
+          <p>
+          The TST website and community may link to or rely
+          on third-party services, including blockchain
+          networks, wallet providers, social media platforms,
+          Discord, exchanges, and external websites.
+          </p>
+
+          <p>
+          These services operate independently of TST.
+          The project does not control their availability,
+          security, policies, or actions and is not responsible
+          for changes or interruptions caused by them.
+            </p>
+
+            <p>
+            Users should review the terms and privacy policies
+            of third-party services before using them.
+            </p>
+            </section>
+
+            <section>
+            <h2>13. Limitation of Liability</h2>
+
+            <p>
+            To the extent permitted by applicable law, the TST
+            project and its contributors shall not be liable
+            for indirect, incidental, consequential, or
+              unforeseeable losses arising from the use of the
+              website, participation in promotions, or interaction
+              with blockchain networks and third-party services.
+              </p>
+
+              <p>
+              Nothing in these terms excludes or limits liability
+              where such exclusion or limitation is prohibited
+              by applicable law.
+              </p>
+              </section>
+        <h2>14. Contact & Legal Notice</h2>
+        <p>
+        Questions about these terms or the TST project
+        should be directed through the official
+        communication channels published on this website.
+        </p>
+        <p>
+        These terms are a project draft and should not
+        be treated as a substitute for independent
+        legal advice.
+        </p>
+        </section>
+        </main>
+        </Layout>
+  );
+}
 
 function Community() {
   return (
@@ -1252,6 +1587,8 @@ function App() {
     <Route path="/founders-50" element={<Founders50 />} />
     <Route path="/admin" element={<Admin />} />
     <Route path="*" element={<Navigate to="/" replace />} />
+    <Route path="/glossary" element={<Glossary />} />
+    <Route path="/terms" element={<Terms />} />
     </Routes>
   )
 }

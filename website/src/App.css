@@ -836,3 +836,163 @@ footer small {
   line-height: 2;
   margin-bottom: 25px;
 }
+
+/* ========================================
+ *   TST INTERACTIVE CRYPTO GLOSSARY
+ * ======================================== */
+
+.crypto-term {
+  position: relative;
+  display: inline;
+}
+
+.crypto-term__trigger {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted #c9a45c;
+  background: transparent;
+  color: #c9a45c;
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.crypto-term__trigger:hover {
+  border-bottom-style: solid;
+  color: #e7c783;
+}
+
+.crypto-term__popover {
+  position: absolute;
+  z-index: 100;
+  top: calc(100% + 10px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(340px, calc(100vw - 40px));
+  padding: 20px;
+  border: 1px solid rgba(201, 164, 92, 0.45);
+  border-radius: 8px;
+  background: #151515;
+  color: #e8e3d9;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+  white-space: normal;
+  text-align: left;
+}
+
+.crypto-term__title {
+  color: #d4b16e;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.crypto-term__short {
+  color: #f0ece4;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.crypto-term__detail,
+.crypto-term__example {
+  color: #bcb7ad;
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.crypto-term__example {
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.crypto-term__example strong {
+  color: #d4b16e;
+}
+
+.crypto-term__close {
+  align-self: flex-end;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #d4b16e;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .crypto-term__popover {
+    position: fixed;
+    top: auto;
+    bottom: 20px;
+    left: 20px;
+    width: calc(100vw - 40px);
+  }
+}
+/* ========================================
+ *  TST CRYPTO GLOSSARY PAGE
+ = *======================================= */
+
+.glossary-page {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.glossary-search {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  margin: 35px 0;
+  padding: 15px 18px;
+  border: 1px solid rgba(201, 164, 92, 0.4);
+  border-radius: 5px;
+  background: #151515;
+  color: #f0ece4;
+  font: inherit;
+}
+
+.glossary-search:focus {
+  outline: 1px solid #c9a45c;
+}
+
+.glossary-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.glossary-entry {
+  padding: 24px;
+  border: 1px solid rgba(201, 164, 92, 0.2);
+  border-radius: 6px;
+  background: #111;
+}
+
+.glossary-entry h2 {
+  margin-top: 0;
+  color: #d4b16e;
+  font-family: "Cormorant Garamond", serif;
+}
+
+.glossary-entry p {
+  color: #bcb7ad;
+  line-height: 1.7;
+}
+
+.glossary-entry .glossary-example {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.9rem;
+}
+
+.glossary-example strong {
+  color: #d4b16e;
+}
+
+@media (max-width: 700px) {
+  .glossary-list {
+    grid-template-columns: 1fr;
+  }
+}
