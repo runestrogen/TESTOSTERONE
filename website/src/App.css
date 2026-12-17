@@ -332,6 +332,56 @@ footer small {
   color: var(--gold);
 }
 
+.allocation-page section p {
+  color: #aaa49a;
+  max-width: 650px;
+  font-size: 15px;
+  line-height: 2;
+}
+
+.allocation-list {
+  max-width: 650px;
+  padding-left: 18px;
+  color: #c3bbae;
+  line-height: 1.8;
+}
+
+.allocation-table-wrap {
+  overflow-x: auto;
+  margin-top: 28px;
+  border: 1px solid #51432e;
+}
+
+.allocation-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+
+.allocation-table th,
+.allocation-table td {
+  padding: 16px 18px;
+  text-align: left;
+  border-bottom: 1px solid #30291f;
+  color: #c3bbae;
+  font-size: 13px;
+}
+
+.allocation-table th {
+  background: #1b1813;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.allocation-table caption {
+  caption-side: bottom;
+  padding: 12px 18px 16px;
+  text-align: left;
+  color: #aaa49a;
+  font-size: 12px;
+}
+
 /* ROADMAP */
 
 .roadmap-list {

@@ -135,6 +135,7 @@ function Navbar() {
     <Link to="/glossary">GLOSSARY</Link>
     <Link to="/">HOME</Link>
     <Link to="/tokenomics">TOKENOMICS</Link>
+    <Link to="/allocation">ALLOCATION</Link>
     <Link to="/roadmap">ROADMAP</Link>
     <Link to="/community">COMMUNITY</Link>
     <Link to="/terms">TERMS</Link>
@@ -260,6 +261,12 @@ function Tokenomics() {
     <p>100,000,000 TST — fixed total supply.</p>
 
     <p>
+    Category percentages are recorded on the
+    <Link className="text-button" to="/allocation">allocation page</Link>.
+    The agreed supply is published there. The category split is still open.
+    </p>
+
+    <p>
     TST is a <CryptoTerm term="token" /> built for the
     <CryptoTerm term="ethereum" /> network. It follows the
     <CryptoTerm term="erc-20" /> standard, which allows compatible
@@ -282,6 +289,176 @@ function Tokenomics() {
     <span>TOKEN STANDARD</span>
     </div>
     </div>
+    </main>
+    </Layout>
+  )
+}
+
+function Allocation() {
+  return (
+    <Layout>
+    <main className="subpage allocation-page">
+    <p className="eyebrow">THE DISTRIBUTION</p>
+    <h1>
+    TOKEN <span>ALLOCATION.</span>
+    </h1>
+
+    <p>
+    The agreed <CryptoTerm term="total-supply" /> is 100,000,000 TST.
+    Additional minting is disabled. The category split is still open.
+    Each table below keeps the status of that discussion.
+    </p>
+
+    <div className="token-stats">
+    <div>
+    <strong>100M</strong>
+    <span>TOTAL SUPPLY</span>
+    </div>
+
+    <div>
+    <strong>FIXED</strong>
+    <span>MINTING DISABLED</span>
+    </div>
+
+    <div>
+    <strong>500K</strong>
+    <span>FOUNDERS 50, INSIDE THE SUPPLY</span>
+    </div>
+    </div>
+
+    <section>
+    <h2>AGREED</h2>
+    <ul className="allocation-list">
+    <li>Total supply: 100,000,000 TST.</li>
+    <li>Additional minting is disabled.</li>
+    <li>A community allocation was selected.</li>
+    <li>A creator-managed treasury was accepted.</li>
+    <li>A fair public launch was accepted as the launch approach.</li>
+    </ul>
+    <p>
+    These decisions name the approach. The percentage for each category
+    remains open.
+    </p>
+    </section>
+
+    <section>
+    <h2>FOUNDERS 50</h2>
+    <p>
+    The campaign reserves 500,000 TST: 50 participants at 10,000 TST each.
+    Those tokens are included in the 100,000,000 supply. Their category
+    waits for an agreed split.
+    </p>
+    <p>
+    Eligibility and the published schedule are on the
+    <Link className="text-button" to="/founders-50">Founders 50 page</Link>
+    and in the
+    <Link className="text-button" to="/terms">terms</Link>.
+    </p>
+    </section>
+
+    <section>
+    <h2>PREVIOUSLY DISCUSSED</h2>
+    <p>
+    This two-part split was discussed. Its status is previously discussed,
+    and a final agreement is still open.
+    </p>
+    <div className="allocation-table-wrap">
+    <table className="allocation-table">
+    <caption>Previously discussed allocation. Final agreement still open.</caption>
+    <thead>
+    <tr>
+    <th scope="col">Category</th>
+    <th scope="col">Allocation</th>
+    <th scope="col">Share</th>
+    <th scope="col">Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>Owner / Creator</td>
+    <td>80,000,000 TST</td>
+    <td>80%</td>
+    <td>Previously discussed</td>
+    </tr>
+    <tr>
+    <td>Community Treasury</td>
+    <td>20,000,000 TST</td>
+    <td>20%</td>
+    <td>Previously discussed</td>
+    </tr>
+    <tr>
+    <td>Total</td>
+    <td>100,000,000 TST</td>
+    <td>100%</td>
+    <td>Previously discussed</td>
+    </tr>
+    </tbody>
+    </table>
+    </div>
+    </section>
+
+    <section>
+    <h2>PROPOSAL</h2>
+    <p>
+    This diversified split is a proposal. Its status is proposal.
+    </p>
+    <div className="allocation-table-wrap">
+    <table className="allocation-table">
+    <caption>Diversified allocation proposal. Adoption still open.</caption>
+    <thead>
+    <tr>
+    <th scope="col">Category</th>
+    <th scope="col">Allocation</th>
+    <th scope="col">Share</th>
+    <th scope="col">Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>Public distribution</td>
+    <td>40,000,000 TST</td>
+    <td>40%</td>
+    <td>Proposal</td>
+    </tr>
+    <tr>
+    <td><CryptoTerm term="liquidity" /></td>
+    <td>25,000,000 TST</td>
+    <td>25%</td>
+    <td>Proposal</td>
+    </tr>
+    <tr>
+    <td>Community treasury</td>
+    <td>15,000,000 TST</td>
+    <td>15%</td>
+    <td>Proposal</td>
+    </tr>
+    <tr>
+    <td>Ecosystem development</td>
+    <td>10,000,000 TST</td>
+    <td>10%</td>
+    <td>Proposal</td>
+    </tr>
+    <tr>
+    <td>Project reserve</td>
+    <td>10,000,000 TST</td>
+    <td>10%</td>
+    <td>Proposal</td>
+    </tr>
+    <tr>
+    <td>Total</td>
+    <td>100,000,000 TST</td>
+    <td>100%</td>
+    <td>Proposal</td>
+    </tr>
+    </tbody>
+    </table>
+    </div>
+    </section>
+
+    <p>
+    A confirmed category split will be published on this page when it is agreed.
+    This page is a project record and still needs professional legal review.
+    </p>
     </main>
     </Layout>
   )
@@ -403,7 +580,7 @@ function Terms() {
     TERMS <span>& CONDITIONS.</span>
     </h1>
 
-    <p>Last updated: December 16, 2026</p>
+    <p>Last updated: December 17, 2026</p>
 
     <p>
     These Terms & Conditions govern access to the TESTOSTERONE
@@ -466,17 +643,17 @@ function Terms() {
       <section>
       <h2>03. Token Allocation</h2>
       <p>
-      Token allocation describes how the total token
-      supply is designated for different purposes,
-      including community distribution, liquidity,
-      development, and project reserves.
+      The agreed total supply is 100,000,000 TST. Additional
+      minting is disabled. A community allocation, a
+      creator-managed treasury, and a fair public launch
+      were accepted. Those decisions leave the percentage
+      for each category open.
       </p>
       <p>
-      Official allocation figures will be published
-      separately once finalized. No allocation percentage
-      should be considered confirmed unless it appears
-      in an official project announcement or allocation
-      document.
+      The Founders 50 campaign reserves 500,000 TST inside
+      that supply. The <Link to="/allocation">allocation page</Link> records
+      the previously discussed split and the later proposal,
+      each with its current status.
       </p>
       </section>
 
@@ -1688,6 +1865,7 @@ function App() {
     <Routes>
     <Route path="/" element={<Home />} />
     <Route path="/tokenomics" element={<Tokenomics />} />
+    <Route path="/allocation" element={<Allocation />} />
     <Route path="/roadmap" element={<Roadmap />} />
     <Route path="/whitepaper" element={<Whitepaper />} />
     <Route path="/community" element={<Community />} />
