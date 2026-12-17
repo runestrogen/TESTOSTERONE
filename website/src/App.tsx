@@ -124,23 +124,65 @@ function TurnstileWidget({
 }
 
 function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    function closeOnDesktop(event: MediaQueryListEvent) {
+      if (event.matches) setMenuOpen(false)
+    }
+
+    const desktop = window.matchMedia('(min-width: 751px)')
+    desktop.addEventListener('change', closeOnDesktop)
+
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [])
+
+  useEffect(() => {
+    if (!menuOpen) return
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [menuOpen])
+
+  function closeMenu() {
+    setMenuOpen(false)
+  }
+
   return (
     <nav className="navbar">
-    <Link className="brand" to="/">
+    <Link className="brand" to="/" onClick={closeMenu}>
     <span className="brand-mark">T</span>
     <span>TESTOSTERONE</span>
     </Link>
 
-    <div className="nav-links">
-    <Link to="/glossary">GLOSSARY</Link>
-    <Link to="/">HOME</Link>
-    <Link to="/tokenomics">TOKENOMICS</Link>
-    <Link to="/roadmap">ROADMAP</Link>
-    <Link to="/community">COMMUNITY</Link>
-    <Link to="/terms">TERMS</Link>
+    <button
+    type="button"
+    className="nav-menu-button"
+    aria-expanded={menuOpen}
+    aria-controls="site-navigation"
+    onClick={() => setMenuOpen((open) => !open)}
+    >
+    {menuOpen ? 'CLOSE' : 'MENU'}
+    </button>
+
+    <div
+    id="site-navigation"
+    className={menuOpen ? 'nav-links is-open' : 'nav-links'}
+    >
+    <Link to="/glossary" onClick={closeMenu}>GLOSSARY</Link>
+    <Link to="/" onClick={closeMenu}>HOME</Link>
+    <Link to="/tokenomics" onClick={closeMenu}>TOKENOMICS</Link>
+    <Link to="/roadmap" onClick={closeMenu}>ROADMAP</Link>
+    <Link to="/community" onClick={closeMenu}>COMMUNITY</Link>
+    <Link to="/terms" onClick={closeMenu}>TERMS</Link>
+    <Link to="/tracker" onClick={closeMenu}>TRACKER</Link>
     </div>
 
-    <Link className="nav-button" to="/founders-50">
+    <Link className="nav-button" to="/founders-50" onClick={closeMenu}>
     FOUNDERS 50
     </Link>
     </nav>
@@ -820,18 +862,35 @@ function Community() {
 }
 
 
-function Founders50() {
+const trackerRequirements = [
+  { key: 'x_liked_status', label: 'Liked post' },
+  { key: 'x_followed_status', label: 'Followed account' },
+  { key: 'x_reposted_status', label: 'Reposted post' },
+  { key: 'x_wallet_commented_status', label: 'Wallet comment' },
+  { key: 'discord_joined_status', label: 'Joined Discord' },
+] as const
+
+function trackerStatusLabel(status: string) {
+  switch (status) {
+    case 'verified':
+      return 'Verified'
+    case 'eligible':
+      return 'Eligible'
+    case 'rejected':
+      return 'Rejected'
+    default:
+      return 'Pending'
+  }
+}
+
+function trackerStatusClass(status: string) {
+  return `status status-${status}`
+}
+
+function PublicTracker({ refreshKey = 0 }: { refreshKey?: number }) {
   const [entries, setEntries] = useState<PublicEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [walletAddress, setWalletAddress] = useState('')
-  const [socialHandle, setSocialHandle] = useState('')
-  const [submissionUrl, setSubmissionUrl] = useState('')
-  const [turnstileToken, setTurnstileToken] = useState('')
-  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
-  const [registering, setRegistering] = useState(false)
-  const [registrationMessage, setRegistrationMessage] = useState('')
-  const [registrationError, setRegistrationError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -846,15 +905,15 @@ function Founders50() {
 
       if (!active) return
 
-        if (supabaseError) {
-          console.error('Founders 50 Supabase error:', supabaseError)
-          setError(supabaseError.message)
-          setEntries([])
-        } else {
-          setEntries((data ?? []) as PublicEntry[])
-        }
+      if (supabaseError) {
+        console.error('Public tracker Supabase error:', supabaseError)
+        setError('The participant list could not be loaded.')
+        setEntries([])
+      } else {
+        setEntries((data ?? []) as PublicEntry[])
+      }
 
-        setLoading(false)
+      setLoading(false)
     }
 
     loadEntries()
@@ -862,7 +921,98 @@ function Founders50() {
     return () => {
       active = false
     }
-  }, [])
+  }, [refreshKey])
+
+  return (
+    <div className="tracker-section">
+    <div className="tracker-summary">
+    <span>PARTICIPANT PROGRESS</span>
+    <span>{entries.length} / 50 PARTICIPANTS</span>
+    </div>
+
+    {loading && (
+      <div className="tracker-empty">
+      Loading participant list...
+      </div>
+    )}
+
+    {!loading && error && (
+      <div className="tracker-empty tracker-error" role="alert">
+      {error}
+      </div>
+    )}
+
+    {!loading && !error && entries.length === 0 && (
+      <div className="tracker-empty">
+      No participants have registered yet.
+      </div>
+    )}
+
+    {!loading && !error && entries.length > 0 && (
+      <div className="tracker-table-wrapper">
+      <table className="tracker-table">
+      <thead>
+      <tr>
+      <th scope="col">#</th>
+      <th scope="col">WALLET ADDRESS</th>
+
+      {trackerRequirements.map((requirement) => (
+        <th scope="col" key={requirement.key}>
+        {requirement.label}
+        </th>
+      ))}
+
+      <th scope="col">ENTRY STATUS</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      {entries.map((entry) => (
+        <tr key={entry.participant_number}>
+        <td>{entry.participant_number}</td>
+
+        <td className="wallet-cell">
+        {entry.wallet_display}
+        </td>
+
+        {trackerRequirements.map((requirement) => {
+          const status = entry[requirement.key]
+
+          return (
+            <td key={requirement.key}>
+            <span className={trackerStatusClass(status)}>
+            {trackerStatusLabel(status)}
+            </span>
+            </td>
+          )
+        })}
+
+        <td>
+        <span className={trackerStatusClass(entry.entry_status)}>
+        {trackerStatusLabel(entry.entry_status)}
+        </span>
+        </td>
+        </tr>
+      ))}
+      </tbody>
+      </table>
+      </div>
+    )}
+    </div>
+  )
+}
+
+function Founders50() {
+  const [trackerRefresh, setTrackerRefresh] = useState(0)
+  const [walletAddress, setWalletAddress] = useState('')
+  const [socialHandle, setSocialHandle] = useState('')
+  const [submissionUrl, setSubmissionUrl] = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
+  const [registering, setRegistering] = useState(false)
+  const [registrationMessage, setRegistrationMessage] = useState('')
+  const [registrationError, setRegistrationError] = useState('')
+
   async function handleRegistration(
     event: React.FormEvent<HTMLFormElement>
   ) {
@@ -923,14 +1073,7 @@ function Founders50() {
       setSubmissionUrl('')
       setTurnstileToken('')
       setTurnstileResetKey((key) => key + 1)
-
-      // Refresh the public participant tracker.
-      const { data: refreshedEntries, error: refreshError } =
-      await supabase.rpc('get_tst_public_entries')
-
-      if (!refreshError) {
-        setEntries((refreshedEntries ?? []) as PublicEntry[])
-      }
+      setTrackerRefresh((key) => key + 1)
     } catch (err) {
       console.error('Registration error:', err)
       setRegistrationError(
@@ -941,30 +1084,6 @@ function Founders50() {
     } finally {
       setRegistering(false)
     }
-  }
-  const requirements = [
-    { key: 'x_liked_status', label: 'Liked post' },
-    { key: 'x_followed_status', label: 'Followed account' },
-    { key: 'x_reposted_status', label: 'Reposted post' },
-    { key: 'x_wallet_commented_status', label: 'Wallet comment' },
-    { key: 'discord_joined_status', label: 'Joined Discord' },
-  ] as const
-
-  function statusLabel(status: string) {
-    switch (status) {
-      case 'verified':
-        return 'Verified'
-      case 'eligible':
-        return 'Eligible'
-      case 'rejected':
-        return 'Rejected'
-      default:
-        return 'Pending'
-    }
-  }
-
-  function statusClass(status: string) {
-    return `status status-${status}`
   }
 
   return (
@@ -1090,84 +1209,16 @@ function Founders50() {
 
     <p>
     Follow participant registrations and verification progress
-    for the Founders 50.
-      </p>
+    for the Founders 50. The same list is on the public tracker.
+    </p>
 
-      <div className="tracker-section">
-      <div className="tracker-summary">
-      <span>PARTICIPANT PROGRESS</span>
-      <span>{entries.length} / 50 PARTICIPANTS</span>
-      </div>
+    <p>
+    <Link className="text-button" to="/tracker">
+    OPEN THE PUBLIC TRACKER
+    </Link>
+    </p>
 
-      {loading && (
-        <div className="tracker-empty">
-        Loading participant list...
-        </div>
-      )}
-
-      {!loading && error && (
-        <div className="tracker-empty tracker-error">
-        Unable to load the participant tracker: {error}
-        </div>
-      )}
-
-      {!loading && !error && entries.length === 0 && (
-        <div className="tracker-empty">
-        No participants have registered yet.
-        </div>
-      )}
-
-      {!loading && !error && entries.length > 0 && (
-        <div className="tracker-table-wrapper">
-        <table className="tracker-table">
-        <thead>
-        <tr>
-        <th>#</th>
-        <th>WALLET ADDRESS</th>
-
-        {requirements.map((requirement) => (
-          <th key={requirement.key}>
-          {requirement.label}
-          </th>
-        ))}
-
-        <th>ENTRY STATUS</th>
-        </tr>
-        </thead>
-
-        <tbody>
-        {entries.map((entry) => (
-          <tr key={entry.participant_number}>
-          <td>{entry.participant_number}</td>
-
-          <td className="wallet-cell">
-          {entry.wallet_display}
-          </td>
-
-          {requirements.map((requirement) => {
-            const status = entry[requirement.key]
-
-            return (
-              <td key={requirement.key}>
-              <span className={statusClass(status)}>
-              {statusLabel(status)}
-              </span>
-              </td>
-            )
-          })}
-
-          <td>
-          <span className={statusClass(entry.entry_status)}>
-          {statusLabel(entry.entry_status)}
-          </span>
-          </td>
-          </tr>
-        ))}
-        </tbody>
-        </table>
-        </div>
-      )}
-      </div>
+    <PublicTracker refreshKey={trackerRefresh} />
 
       <p className="founders-disclaimer">
       Never share your private keys or recovery phrase. Participation
@@ -1683,6 +1734,34 @@ function Admin() {
   )
 }
 
+function TrackerPage() {
+  return (
+    <Layout>
+    <main className="subpage founders-page">
+    <p className="eyebrow">PUBLIC RECORD</p>
+
+    <h1>
+    PARTICIPANT <span>TRACKER.</span>
+    </h1>
+
+    <p>
+    This page lists Founders 50 entries that are pending or eligible.
+    Each wallet is shortened to its first and last characters. The
+    page only reads the public record.
+    </p>
+
+    <PublicTracker />
+
+    <p className="founders-disclaimer">
+    A verified label means that check is marked verified in the
+    project record. Claiming is separate and follows the published
+    launch schedule.
+    </p>
+    </main>
+    </Layout>
+  )
+}
+
 function App() {
   return (
     <Routes>
@@ -1692,6 +1771,7 @@ function App() {
     <Route path="/whitepaper" element={<Whitepaper />} />
     <Route path="/community" element={<Community />} />
     <Route path="/founders-50" element={<Founders50 />} />
+    <Route path="/tracker" element={<TrackerPage />} />
     <Route path="/admin" element={<Admin />} />
     <Route path="*" element={<Navigate to="/" replace />} />
     <Route path="/glossary" element={<Glossary />} />
