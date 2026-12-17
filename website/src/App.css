@@ -787,3 +787,52 @@ footer small {
     width: 100%;
   }
 }
+
+/* COMMUNITY PAGE */
+
+.community-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.community-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 28px;
+  text-decoration: none;
+  font-size: 10px;
+  letter-spacing: 2px;
+  transition: 0.25s ease;
+}
+
+.community-secondary-button {
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+
+.community-secondary-button:hover {
+  background: var(--gold);
+  color: #0b0b0b;
+}
+
+.community-founders {
+  max-width: 650px;
+  margin-top: 100px;
+  padding-top: 35px;
+  border-top: 1px solid #51432e;
+}
+
+.community-founders h2 {
+  margin-top: 20px;
+}
+
+.community-founders p:not(.eyebrow) {
+  color: #aaa49a;
+  font-size: 14px;
+  line-height: 2;
+  margin-bottom: 25px;
+}

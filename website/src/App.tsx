@@ -325,19 +325,58 @@ function Whitepaper() {
   )
 }
 
+
 function Community() {
   return (
     <Layout>
-    <main className="subpage">
+    <main className="subpage community-page">
     <p className="eyebrow">JOIN THE MOVEMENT</p>
+
     <h1>
     THE <span>COMMUNITY.</span>
     </h1>
-    <p>Our community links and social channels will be published here.</p>
+
+    <p>
+    TESTOSTERONE is more than a token. It's a community built around
+    conviction, independence, and shared ambition.
+    </p>
+
+    <div className="community-links">
+    <a
+    className="gold-button"
+    href="https://discord.gg/qcbHS7Btw"
+    target="_blank"
+    rel="noopener noreferrer"
+    >
+    JOIN OUR DISCORD ↗
+    </a>
+
+    <a
+    className="community-secondary-button"
+    href="https://x.com/TST_COINS"
+    target="_blank"
+    rel="noopener noreferrer"
+    >
+    FOLLOW US ON X ↗
+    </a>
+    </div>
+
+    <section className="community-founders">
+    <p className="eyebrow">BE PART OF THE BEGINNING</p>
+    <h2>FOUNDERS 50</h2>
+    <p>
+    Join the Founders 50 campaign and follow the first chapter of
+    the TESTOSTERONE community.
+    </p>
+    <a className="text-button" href="/founders-50">
+    EXPLORE FOUNDERS 50 ↗
+    </a>
+    </section>
     </main>
     </Layout>
   )
 }
+
 
 function Founders50() {
   const [entries, setEntries] = useState<PublicEntry[]>([])
