@@ -344,7 +344,7 @@ function Community() {
     <div className="community-links">
     <a
     className="gold-button"
-    href="https://discord.gg/qcbHS7Btw"
+    href="https://discord.gg/P5zgp6tXTz"
     target="_blank"
     rel="noopener noreferrer"
     >
