@@ -548,11 +548,125 @@ function Terms() {
       </p>
       </section>
 
+      <section>
+      <h2>05. Vesting & Distribution</h2>
+      <p>
+      Each eligible Founders 50 participant is intended to
+      receive an entitlement to 10,000 TST, distributed in
+      ten equal installments.
+      </p>
+      <ul>
+      <li>Initial installment: 1,000 TST (10%) at the planned launch.</li>
+      <li>Remaining installments: 1,000 TST (10%) each, monthly thereafter.</li>
+      <li>Total planned distribution: 10,000 TST per eligible participant.</li>
+      </ul>
+      <p>
+      The planned distribution is intended to begin with the
+      Ethereum mainnet launch, currently targeted for January
+      2027. Actual timing is subject to launch readiness and
+      deployment of the relevant distribution mechanism.
+      </p>
+      <p>
+      The project intends to use an automated vesting
+      mechanism for distribution once operational. The
+      deployed smart contract and its actual configuration
+      will govern technical execution and release conditions.
+      </p>
+      <p>
+      Giveaway entitlements are not transferable before
+      distribution. Released tokens will be subject to the
+      applicable blockchain network and wallet requirements.
+      </p>
+      </section>
+
+      <section>
+      <h2>06. Wallet Responsibilities</h2>
+      <p>
+      Participants are responsible for providing a correct,
+      compatible Ethereum receiving address when requested
+      for token distribution.
+        </p>
+        <p>
+        Participants must maintain access to their wallets and
+        protect their private keys, recovery phrases, and
+        authentication credentials. The TST project will never
+        require a participant's private key or recovery phrase.
+        </p>
+        <p>
+        Transactions submitted to a blockchain network may be
+        irreversible. The project cannot guarantee recovery
+        of tokens sent to an incorrect or inaccessible address.
+        </p>
+        </section>
+
         <section>
+        <h2>07. Risks & Disclaimers</h2>
+        <p>
+        Cryptocurrency tokens involve significant risks,
+        including price volatility, liquidity limitations,
+        technological failures, regulatory changes, and
+        possible loss of some or all value.
+        </p>
+        <p>
+        Blockchain networks and smart contracts may contain
+        vulnerabilities, experience outages, or behave
+        unexpectedly. Transactions may be delayed, fail, or
+        become irreversible.
+        </p>
+        <p>
+        Nothing on this website guarantees token value,
+        liquidity, exchange listings, future development,
+        financial returns, or commercial success.
+        </p>
+        <p>
+        Information is provided for general informational
+        purposes and may change as the project develops.
+        Participants should conduct their own research and
+        make independent decisions.
+        </p>
+        </section>
+
+        <section>
+        <h2>08. Restrictions & Eligibility</h2>
+        <p>
+        Participation in TST promotions and community
+        activities may be subject to additional eligibility
+        requirements, geographic restrictions, and applicable
+        laws.
+        </p>
+        <p>
+        Participants must provide accurate information and
+        comply with the published rules of each promotion.
+        The project may reject entries involving fraud,
+        manipulation, duplicate submissions, or attempts to
+        circumvent eligibility requirements.
+        </p>
+        <p>
+        Participants are responsible for determining whether
+        their participation is lawful in their jurisdiction.
+        The project may restrict or refuse participation where
+        required by applicable law.
+        </p>
+        </section>
+
+        <section>
+        <h2>09. Changes & Updates</h2>
+        <p>
+        The TST project may update these Terms as the website,
+        token ecosystem, promotions, and associated services
+        develop.
+        </p>
+        <p>
+        Updated terms will be published on this page with a
+        revised last-updated date. Continued use of the website
+        or participation in applicable activities after an
+        update constitutes acknowledgment of the revised terms,
+        to the extent permitted by applicable law.
+        </p>
+        </section>
 
         <section>
         <h2>10. Privacy & Personal Information</h2>
-
         <p>
         Information submitted through TST website forms and
         promotional activities may be collected and processed
@@ -560,13 +674,11 @@ function Terms() {
           verification, fraud prevention, community administration,
           and token distribution.
           </p>
-
           <p>
           This information may include public wallet addresses,
           social media usernames, Discord identifiers, and
           information voluntarily submitted by participants.
           </p>
-
           <p>
           Public wallet addresses and blockchain transactions
           are generally visible to anyone using the relevant
@@ -574,7 +686,6 @@ function Terms() {
           private keys, recovery phrases, passwords, or other
           confidential credentials.
           </p>
-
           <p>
           Personal information will be handled in accordance
           with the project's applicable privacy practices
@@ -586,14 +697,12 @@ function Terms() {
 
           <section>
           <h2>11. Intellectual Property</h2>
-
           <p>
           Unless otherwise stated, the TST website, branding,
           logos, graphics, written materials, and original
           project content are owned by or used with permission
           by the TST project.
           </p>
-
           <p>
           Visitors may share publicly available project
           information for personal and informational purposes,
@@ -605,21 +714,18 @@ function Terms() {
 
           <section>
           <h2>12. Third-Party Services</h2>
-
           <p>
           The TST website and community may link to or rely
           on third-party services, including blockchain
           networks, wallet providers, social media platforms,
           Discord, exchanges, and external websites.
           </p>
-
           <p>
           These services operate independently of TST.
           The project does not control their availability,
           security, policies, or actions and is not responsible
           for changes or interruptions caused by them.
             </p>
-
             <p>
             Users should review the terms and privacy policies
             of third-party services before using them.
@@ -628,7 +734,6 @@ function Terms() {
 
             <section>
             <h2>13. Limitation of Liability</h2>
-
             <p>
             To the extent permitted by applicable law, the TST
             project and its contributors shall not be liable
@@ -637,25 +742,27 @@ function Terms() {
               website, participation in promotions, or interaction
               with blockchain networks and third-party services.
               </p>
-
               <p>
               Nothing in these terms excludes or limits liability
               where such exclusion or limitation is prohibited
               by applicable law.
               </p>
               </section>
-        <h2>14. Contact & Legal Notice</h2>
-        <p>
-        Questions about these terms or the TST project
-        should be directed through the official
-        communication channels published on this website.
-        </p>
-        <p>
-        These terms are a project draft and should not
-        be treated as a substitute for independent
-        legal advice.
-        </p>
-        </section>
+
+              <section>
+              <h2>14. Contact & Legal Notice</h2>
+              <p>
+              Questions about these terms or the TST project
+              should be directed through the official
+              communication channels published on this website.
+              </p>
+              <p>
+              These terms are a project draft and should not
+              be treated as a substitute for independent
+              legal advice.
+              </p>
+              </section>
+
         </main>
         </Layout>
   );
