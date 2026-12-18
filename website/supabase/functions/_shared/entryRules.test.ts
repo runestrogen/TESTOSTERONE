@@ -3,17 +3,17 @@ import test from "node:test"
 import { validateAdminRequest } from "./entryRules.ts"
 
 const ENTRY_ID = "11111111-1111-4111-8111-111111111111"
-const SOLANA_WALLET = "11111111111111111111111111111111"
+const ETH_WALLET = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"
 
 test("list accepts an empty payload", () => {
   const result = validateAdminRequest({ action: "list", ignored: true })
   assert.deepEqual(result, { ok: true, action: "list", payload: {} })
 })
 
-test("create keeps the Solana entry-identifier pattern", () => {
+test("create stores the EIP-55 form of an Ethereum address", () => {
   const result = validateAdminRequest({
     action: "create",
-    walletAddress: ` ${SOLANA_WALLET} `,
+    walletAddress: ` ${ETH_WALLET.toLowerCase()} `,
     socialHandle: "@TST_User",
     submissionUrl: "https://x.com/TST_COINS/status/1",
     notes: " checked the repost ",
@@ -21,15 +21,34 @@ test("create keeps the Solana entry-identifier pattern", () => {
 
   assert.equal(result.ok, true)
   if (!result.ok) return
-  assert.equal(result.payload.walletAddress, SOLANA_WALLET)
+  assert.equal(result.payload.walletAddress, ETH_WALLET)
   assert.equal(result.payload.socialHandle, "TST_User")
   assert.equal(result.payload.notes, "checked the repost")
 })
 
-test("create rejects an Ethereum address", () => {
+test("create stores one checksum for lower and upper case", () => {
+  const lower = validateAdminRequest({
+    action: "create",
+    walletAddress: ETH_WALLET.toLowerCase(),
+    socialHandle: "TST_User",
+  })
+  const upper = validateAdminRequest({
+    action: "create",
+    walletAddress: ETH_WALLET.toUpperCase(),
+    socialHandle: "TST_User",
+  })
+
+  assert.equal(lower.ok, true)
+  assert.equal(upper.ok, true)
+  if (!lower.ok || !upper.ok) return
+  assert.equal(lower.payload.walletAddress, ETH_WALLET)
+  assert.equal(upper.payload.walletAddress, ETH_WALLET)
+})
+
+test("create rejects a Solana address", () => {
   const result = validateAdminRequest({
     action: "create",
-    walletAddress: "0x1111111111111111111111111111111111111111",
+    walletAddress: "11111111111111111111111111111111",
     socialHandle: "TST_User",
   })
 
@@ -39,7 +58,7 @@ test("create rejects an Ethereum address", () => {
 test("create rejects a non-X submission link", () => {
   const result = validateAdminRequest({
     action: "create",
-    walletAddress: SOLANA_WALLET,
+    walletAddress: ETH_WALLET,
     socialHandle: "TST_User",
     submissionUrl: "https://example.com/post",
   })
@@ -56,7 +75,7 @@ test("update accepts one verification change and rejects a wallet edit", () => {
   const walletEdit = validateAdminRequest({
     action: "update",
     entryId: ENTRY_ID,
-    walletAddress: SOLANA_WALLET,
+    walletAddress: ETH_WALLET,
   })
 
   assert.equal(allowed.ok, true)

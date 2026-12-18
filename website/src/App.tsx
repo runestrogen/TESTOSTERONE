@@ -1,5 +1,9 @@
 import CryptoTerm from "./components/CryptoTerm";
 import { glossary } from "./data/glossary";
+import { toChecksumAddress } from "./lib/ethereumAddress";
+import GovernancePage from "./pages/GovernancePage";
+import PrivacyPage from "./pages/PrivacyPage";
+import WhitepaperPage from "./pages/WhitepaperPage";
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, Routes, Route, Navigate } from 'react-router-dom'
@@ -39,8 +43,9 @@ const ADMIN_ERROR_TEXT: Record<string, string> = {
   invalid: 'That submission could not be accepted. Check the fields and try again.',
   duplicate: 'This wallet address has already been registered.',
   not_found: 'That participant could not be found. Refresh and try again.',
-  not_eligible: 'All five requirements must be verified before an entry can be marked eligible.',
+  not_eligible: 'The four published requirements must be verified before an entry can be marked eligible.',
   in_use: 'This participant could not be removed because a later record still refers to it.',
+  mfa: 'An authenticator code is required before this action can run.',
   unavailable: 'The admin action could not be completed. Please try again.',
 }
 
@@ -281,7 +286,9 @@ function Navbar() {
     <Link to="/tokenomics" onClick={closeMenu}>TOKENOMICS</Link>
     <Link to="/allocation" onClick={closeMenu}>ALLOCATION</Link>
     <Link to="/roadmap" onClick={closeMenu}>ROADMAP</Link>
+    <Link to="/whitepaper" onClick={closeMenu}>WHITEPAPER</Link>
     <Link to="/community" onClick={closeMenu}>COMMUNITY</Link>
+    <Link to="/governance" onClick={closeMenu}>GOVERNANCE</Link>
     <Link to="/terms" onClick={closeMenu}>TERMS</Link>
     <Link to="/tracker" onClick={closeMenu}>TRACKER</Link>
     </div>
@@ -298,7 +305,12 @@ function Footer() {
     <footer className="footer" id="community">
     <span className="footer-brand">TESTOSTERONE</span>
     <p>STRENGTH IS WEALTH.</p>
-    <small>© 2026 TESTOSTERONE. ALL RIGHTS RESERVED.</small>
+    <p className="footer-links">
+      <Link to="/terms">TERMS</Link>
+      <Link to="/privacy">PRIVACY</Link>
+      <Link to="/whitepaper">WHITEPAPER</Link>
+    </p>
+    <small>© 2026 NORTHSOL COLLECTIVE. ALL RIGHTS RESERVED.</small>
     </footer>
   )
 }
@@ -357,8 +369,10 @@ function Home() {
     BUILT ON <span>CONVICTION.</span>
     </h2>
     <p>
-    TESTOSTERONE is more than a token. It is a community-driven
-    project built around strength, individuality, and shared ambition.
+    TESTOSTERONE (TST) is a community token from NORTHSOL COLLECTIVE,
+    built around the motto Strength is Wealth. The planned network is
+    Ethereum, the planned standard is ERC-20, and the planned public
+    launch is January 2027. No official contract has been deployed.
     </p>
     </section>
 
@@ -406,16 +420,27 @@ function Tokenomics() {
     <p>100,000,000 TST — fixed total supply.</p>
 
     <p>
-    Category percentages are recorded on the{' '}
-    <Link className="inline-link" to="/allocation">allocation page</Link>.
-    The agreed supply is published there. The category split is still open.
+    The approved split is 60,000,000 TST public distribution, 20,000,000 TST
+    liquidity, 10,000,000 TST Project Development, and 10,000,000 TST Community
+    Treasury. Founders 50 is 500,000 TST inside Project Development.
     </p>
 
     <p>
-    TST is a <CryptoTerm term="token" /> built for the
-    <CryptoTerm term="ethereum" /> network. It follows the
-    <CryptoTerm term="erc-20" /> standard, which allows compatible
-    wallets and applications to interact with it.
+    The supply is fixed at 100,000,000 TST.{" "}
+    <CryptoTerm term="minting" /> after deployment is disabled. The
+    category split is recorded on the{" "}
+    <Link className="inline-link" to="/allocation">allocation page</Link>
+    {" "}and in the{" "}
+    <Link className="inline-link" to="/whitepaper">whitepaper</Link>.
+    </p>
+
+    <p>
+    TST is a <CryptoTerm term="token" /> planned for Ethereum{" "}
+    <CryptoTerm term="mainnet" />. It follows the{" "}
+    <CryptoTerm term="erc-20" /> standard, with 18 decimals. The source
+    in this project mints the supply once and has no owner, tax, pause,
+    freeze, or blacklist. That contract is not deployed, and no official
+    address is published. The planned venue is <CryptoTerm term="uniswap" /> v2.
     </p>
 
     <div className="token-stats">
@@ -449,160 +474,193 @@ function Allocation() {
     </h1>
 
     <p>
-    The agreed <CryptoTerm term="total-supply" /> is 100,000,000 TST.
-    Additional minting is disabled. The category split is still open.
-    Each table below keeps the status of that discussion.
+    Whitepaper v1.0, published by NORTHSOL COLLECTIVE, fixes the{" "}
+    <CryptoTerm term="total-supply" /> at 100,000,000 TST.{" "}
+    <CryptoTerm term="minting" /> after deployment is disabled. There is
+    no personal founder wallet. The four categories below are the record.
     </p>
 
     <div className="token-stats">
     <div>
-    <strong>100M</strong>
-    <span>TOTAL SUPPLY</span>
+    <strong>60M</strong>
+    <span>PUBLIC DISTRIBUTION</span>
     </div>
 
     <div>
-    <strong>FIXED</strong>
-    <span>MINTING DISABLED</span>
+    <strong>20M</strong>
+    <span>UNISWAP V2 LIQUIDITY</span>
     </div>
 
     <div>
-    <strong>500K</strong>
-    <span>FOUNDERS 50, INSIDE THE SUPPLY</span>
+    <strong>20M</strong>
+    <span>DEVELOPMENT AND TREASURY</span>
     </div>
     </div>
 
     <section>
-    <h2>AGREED</h2>
-    <ul className="allocation-list">
-    <li>Total supply: 100,000,000 TST.</li>
-    <li>Additional minting is disabled.</li>
-    <li>A community allocation was selected.</li>
-    <li>A creator-managed treasury was accepted.</li>
-    <li>A fair public launch was accepted as the launch approach.</li>
-    </ul>
-    <p>
-    These decisions name the approach. The percentage for each category
-    remains open.
-    </p>
-    </section>
-
-    <section>
-    <h2>FOUNDERS 50</h2>
-    <p>
-    The campaign reserves 500,000 TST: 50 participants at 10,000 TST each.
-    Those tokens are included in the 100,000,000 supply. Their category
-    waits for an agreed split.
-    </p>
-    <p>
-    Eligibility and the published schedule are on the{' '}
-    <Link className="inline-link" to="/founders-50">Founders 50 page</Link>
-    {' '}and in the{' '}
-    <Link className="inline-link" to="/terms">terms</Link>.
-    </p>
-    </section>
-
-    <section>
-    <h2>PREVIOUSLY DISCUSSED</h2>
-    <p>
-    This two-part split was discussed. Its status is previously discussed,
-    and a final agreement is still open.
-    </p>
+    <h2>THE RECORD</h2>
     <div className="allocation-table-wrap">
     <table className="allocation-table">
-    <caption>Previously discussed allocation. Final agreement still open.</caption>
+    <caption>TST allocation from Whitepaper v1.0. Total 100,000,000.</caption>
     <thead>
     <tr>
     <th scope="col">Category</th>
-    <th scope="col">Allocation</th>
+    <th scope="col">Amount</th>
     <th scope="col">Share</th>
-    <th scope="col">Status</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr>
-    <td>Owner / Creator</td>
-    <td>80,000,000 TST</td>
-    <td>80%</td>
-    <td>Previously discussed</td>
-    </tr>
-    <tr>
-    <td>Community Treasury</td>
-    <td>20,000,000 TST</td>
-    <td>20%</td>
-    <td>Previously discussed</td>
-    </tr>
-    <tr>
-    <td>Total</td>
-    <td>100,000,000 TST</td>
-    <td>100%</td>
-    <td>Previously discussed</td>
-    </tr>
-    </tbody>
-    </table>
-    </div>
-    </section>
-
-    <section>
-    <h2>PROPOSAL</h2>
-    <p>
-    This diversified split is a proposal. Its status is proposal.
-    </p>
-    <div className="allocation-table-wrap">
-    <table className="allocation-table">
-    <caption>Diversified allocation proposal. Adoption still open.</caption>
-    <thead>
-    <tr>
-    <th scope="col">Category</th>
-    <th scope="col">Allocation</th>
-    <th scope="col">Share</th>
-    <th scope="col">Status</th>
+    <th scope="col">Rule</th>
     </tr>
     </thead>
     <tbody>
     <tr>
     <td>Public distribution</td>
-    <td>40,000,000 TST</td>
-    <td>40%</td>
-    <td>Proposal</td>
+    <td>60,000,000 TST</td>
+    <td>60%</td>
+    <td>Fair public launch on Ethereum mainnet</td>
     </tr>
     <tr>
     <td><CryptoTerm term="liquidity" /></td>
-    <td>25,000,000 TST</td>
-    <td>25%</td>
-    <td>Proposal</td>
+    <td>20,000,000 TST</td>
+    <td>20%</td>
+    <td>Uniswap v2 pool. LP tokens are planned to be burned</td>
     </tr>
     <tr>
-    <td>Community treasury</td>
-    <td>15,000,000 TST</td>
-    <td>15%</td>
-    <td>Proposal</td>
-    </tr>
-    <tr>
-    <td>Ecosystem development</td>
+    <td>Project Development</td>
     <td>10,000,000 TST</td>
     <td>10%</td>
-    <td>Proposal</td>
+    <td>NORTHSOL COLLECTIVE, 24 months. Includes Founders 50</td>
     </tr>
     <tr>
-    <td>Project reserve</td>
+    <td>Community Treasury</td>
     <td>10,000,000 TST</td>
     <td>10%</td>
-    <td>Proposal</td>
-    </tr>
-    <tr>
-    <td>Total</td>
-    <td>100,000,000 TST</td>
-    <td>100%</td>
-    <td>Proposal</td>
+    <td>2,000,000 TST per year spending cap</td>
     </tr>
     </tbody>
     </table>
     </div>
     </section>
 
+    <section>
+    <h2>FOUNDERS 50</h2>
     <p>
-    A confirmed category split will be published on this page when it is agreed.
-    This page is a project record and still needs professional legal review.
+    Founders 50 is 500,000 TST inside the 10,000,000 Project Development
+    allocation: 50 participants at 10,000 TST each. That leaves 9,500,000 TST
+    for development. Each place vests at 1,000 TST per month for 10 months.
+    Unclaimed tokens, including empty slots, return to the Community Treasury
+    after a 12-month claim window. Registration uses an Ethereum address.
+    See the <Link className="inline-link" to="/founders-50">Founders 50 page</Link>.
+    </p>
+    <p>
+    The four checks and the claim rules are on the{" "}
+    <Link className="inline-link" to="/founders-50">Founders 50 page</Link>
+    {" "}and in the{" "}
+    <Link className="inline-link" to="/terms">terms</Link>.
+    </p>
+    </section>
+
+    <section>
+    <h2>CIRCULATING, RESERVED, AND CONDITIONAL</h2>
+    <p>
+    Whitepaper v1.0 uses three labels. They describe the same 100,000,000 TST.
+    They are not a second allocation, and this page does not add them into
+    another total. No circulating-supply number is published here, because
+    the contract and the wallets do not exist yet.
+    </p>
+    <ul className="allocation-list">
+    <li>
+    Circulating, using the whitepaper&apos;s description: tokens actively
+    available to the public. It names the public distribution, permanently
+    burned Uniswap v2 liquidity-provider tokens, and vested Founders 50 claims.
+    </li>
+    <li>
+    Reserved: the 24-month Project Development allocation and the Community
+    Treasury, held in publicly labeled wallets once those wallets exist.
+    </li>
+    <li>
+    Conditional: tokens that release only when a rule is met. The whitepaper&apos;s
+    example is Founders 50, at 1,000 TST per month for 10 months.
+    </li>
+    </ul>
+    <p>
+    Two points in that wording are flagged for review. Burned liquidity-provider
+    tokens are the claim receipt for the pool. Burning them is not the same
+    thing as burning the 20,000,000 TST, which stay in the pool. Founders 50
+    is also inside the reserved Project Development allocation, and it is
+    named again as conditional supply. This page keeps both statements and
+    does not pick a new meaning.
+    </p>
+    </section>
+
+    <section>
+    <h2>LIQUIDITY</h2>
+    <p>
+    The 20,000,000 TST liquidity allocation is planned for a{" "}
+    <CryptoTerm term="uniswap" /> v2 pool on Ethereum{" "}
+    <CryptoTerm term="mainnet" />. NORTHSOL COLLECTIVE intends to send 100%
+    of the initial liquidity-provider tokens to
+    0x000000000000000000000000000000000000dEaD. That sends the claim on the
+    pool, not the TST itself. The burn has not happened. The ETH amount
+    paired at launch will be published on launch day. There is no Etherscan
+    link until the pool exists.
+    </p>
+    </section>
+
+    <section>
+    <h2>PUBLIC WALLETS</h2>
+    <p>
+    These labels are reserved. Addresses are published on launch day, with
+    Etherscan links once the wallets exist. No address below is live.
+    </p>
+    <div className="allocation-table-wrap">
+    <table className="allocation-table">
+    <caption>Wallet directory. Addresses are not assigned yet.</caption>
+    <thead>
+    <tr>
+    <th scope="col">Label</th>
+    <th scope="col">Purpose</th>
+    <th scope="col">Address</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>Project Development</td>
+    <td>10,000,000 TST over 24 months, including Founders 50</td>
+    <td>Published on launch day</td>
+    </tr>
+    <tr>
+    <td>Community Treasury</td>
+    <td>10,000,000 TST, 2,000,000 TST per year cap</td>
+    <td>Published on launch day</td>
+    </tr>
+    <tr>
+    <td>Founders 50 distribution</td>
+    <td>Monthly claims for verified places</td>
+    <td>Published on launch day</td>
+    </tr>
+    <tr>
+    <td>Uniswap v2 pool</td>
+    <td>The public TST/ETH pool</td>
+    <td>Published on launch day</td>
+    </tr>
+    <tr>
+    <td>LP burn</td>
+    <td>Planned destination for the initial LP tokens</td>
+    <td>0x000000000000000000000000000000000000dEaD</td>
+    </tr>
+    </tbody>
+    </table>
+    </div>
+    <p>
+    Transaction alerts for those wallets are planned and are not configured,
+    because the wallets do not exist yet. The treasury tracker is on the{" "}
+    <Link className="inline-link" to="/governance">governance page</Link>.
+    </p>
+    </section>
+
+    <p>
+    Earlier splits discussed before Whitepaper v1.0 are superseded by the
+    table on this page. The full document is the{" "}
+    <Link className="inline-link" to="/whitepaper">whitepaper</Link>.
     </p>
     </main>
     </Layout>
@@ -620,22 +678,46 @@ function Roadmap() {
 
     <div className="roadmap-list">
     <section>
-    <h2>PHASE 01 — FOUNDATION</h2>
+    <h2>PHASE 1 — FOUNDATION. IN PROGRESS</h2>
     <p>
-    Project identity, token development, and community foundations.
+    NORTHSOL COLLECTIVE is publishing the Strength is Wealth identity,
+    this website, @TST_COINS, the Discord, and Whitepaper v1.0.
     </p>
     </section>
 
     <section>
-    <h2>PHASE 02 — COMMUNITY</h2>
+    <h2>PHASE 2 — PRE-LAUNCH. IN DEVELOPMENT</h2>
     <p>
-    Community growth, campaign activities, and project awareness.
+    Before January 2027: the public wallet directory, Founders 50 on
+    Ethereum, the read-only tracker, and the contract work. The token
+    source is a fixed 100,000,000 TST <CryptoTerm term="erc-20" /> with
+    18 decimals, one mint in the constructor, and no owner, tax, pause,
+    or blacklist. It is not deployed. The Sepolia{" "}
+    <CryptoTerm term="testnet" /> rehearsal, the independent audit, and
+    wallet alerts are planned. No audit report is published.
     </p>
     </section>
 
     <section>
-    <h2>PHASE 03 — LAUNCH</h2>
-    <p>Planned Ethereum mainnet launch in January 2027.</p>
+    <h2>PHASE 3 — LAUNCH. PLANNED, JANUARY 2027</h2>
+    <p>
+    Deploy on Ethereum <CryptoTerm term="mainnet" />, verify the source,
+    open the <CryptoTerm term="uniswap" /> v2 pool with 20,000,000 TST,
+    and send the initial liquidity-provider tokens to the dead address.
+    None of that has happened. The official address will be published
+    here and on @TST_COINS.
+    </p>
+    </section>
+
+    <section>
+    <h2>PHASE 4 — GOVERNANCE. PROPOSAL</h2>
+    <p>
+    The quarterly board, the one-month holding check, and the treasury
+    tracker are post-launch proposals. The design is on the{" "}
+    <Link className="inline-link" to="/governance">governance page</Link>.
+    No election is open. Optional perks stay proposals until the community
+    asks for them.
+    </p>
     </section>
     </div>
     </main>
@@ -646,12 +728,28 @@ function Roadmap() {
 function Whitepaper() {
   return (
     <Layout>
+    <main className="subpage whitepaper-page">
+    <WhitepaperPage />
+    </main>
+    </Layout>
+  )
+}
+
+function Privacy() {
+  return (
+    <Layout>
     <main className="subpage">
-    <p className="eyebrow">THE DOCUMENTATION</p>
-    <h1>
-    THE <span>WHITEPAPER.</span>
-    </h1>
-    <p>The official whitepaper will be published here when ready.</p>
+    <PrivacyPage />
+    </main>
+    </Layout>
+  )
+}
+
+function Governance() {
+  return (
+    <Layout>
+    <main className="subpage">
+    <GovernancePage />
     </main>
     </Layout>
   )
@@ -727,10 +825,10 @@ function Terms() {
 
     <p>Last updated: December 17, 2026</p>
 
-    <p className="terms-notice">
-    These terms are a project draft. They have not received professional
-    legal review, and they are not legal advice or a promise of token
-    value, listings, or returns.
+    <p>
+    NORTHSOL COLLECTIVE publishes these terms for the TESTOSTERONE
+    website and the Founders 50 campaign. They are not legal advice and
+    they are not a promise of token value, listings, or returns.
     </p>
 
     <p>
@@ -744,9 +842,9 @@ function Terms() {
     <section>
     <h2>01. General Terms</h2>
     <p>
-    TESTOSTERONE (TST) is a cryptocurrency project intended
-    to build a community around its digital token and
-    associated ecosystem.
+    TESTOSTERONE (TST) is a cryptocurrency project of
+    NORTHSOL COLLECTIVE, intended to build a community around
+    its Ethereum token and associated ecosystem.
     </p>
     <p>
     These terms apply to visitors, community members,
@@ -783,28 +881,29 @@ function Terms() {
     be checked independently.
     </p>
     <p>
-    Any TST token associated with another blockchain,
-    including Solana, must be distinguished from the
-    Ethereum token unless an official migration,
-    bridging, or interoperability arrangement is
-    formally announced.
+    Any token trading as TST on another chain, including
+    Solana, is unrelated to this Ethereum token unless
+    NORTHSOL COLLECTIVE announces it on this website and
+    @TST_COINS.
       </p>
       </section>
 
       <section>
       <h2>03. Token Allocation</h2>
       <p>
-      The agreed total supply is 100,000,000 TST. Additional
-      minting is disabled. A community allocation, a
-      creator-managed treasury, and a fair public launch
-      were accepted. Those decisions leave the percentage
-      for each category open.
+      The total supply is 100,000,000 TST. Additional minting
+      is disabled. Whitepaper v1.0 records 60,000,000 TST for
+      public distribution, 20,000,000 TST for Uniswap v2
+      liquidity, 10,000,000 TST for Project Development over
+      24 months, and 10,000,000 TST for the Community Treasury.
+      The treasury spending cap is 2,000,000 TST per year.
+      NORTHSOL COLLECTIVE holds no personal founder wallet.
       </p>
       <p>
-      The Founders 50 campaign reserves 500,000 TST inside
-      that supply. The <Link className="inline-link" to="/allocation">allocation page</Link> records
-      the previously discussed split and the later proposal,
-      each with its current status.
+      Founders 50 reserves 500,000 TST inside the Project
+      Development allocation. The{" "}
+      <Link className="inline-link" to="/allocation">allocation page</Link>{" "}
+      is the public record.
       </p>
       </section>
 
@@ -829,9 +928,8 @@ function Terms() {
 
       <ul>
       <li>Like the official TST announcement on X.</li>
-      <li>Follow the official TST account on X.</li>
       <li>Repost the official announcement.</li>
-      <li>Comment on the announcement with a public Solana wallet address.</li>
+      <li>Comment on the announcement with a public Ethereum wallet address.</li>
       <li>Join the official TST Discord community.</li>
       <li>Complete the official giveaway registration process.</li>
       </ul>
@@ -860,12 +958,12 @@ function Terms() {
       </p>
 
       <p>
-      The Solana wallet address submitted in the X
-      comment is used as an entry identifier. It is
-      not necessarily the receiving address for the
-      Ethereum distribution. Eligible participants
-      will receive separate instructions for providing
-      a compatible Ethereum receiving address.
+      The Ethereum address submitted in the X comment is
+      the Founders 50 entry address. It must be a 0x address
+      with 40 hex characters. Solana addresses are not
+      accepted. That address is the intended receiving
+      address for the Ethereum distribution. Do not send a
+      private key or a recovery phrase.
       </p>
 
       <p>
@@ -889,16 +987,11 @@ function Terms() {
       <li>Total planned distribution: 10,000 TST per eligible participant.</li>
       </ul>
       <p>
-      The planned distribution is intended to begin with the
-      Ethereum mainnet launch, currently targeted for January
-      2027. Actual timing is subject to launch readiness and
-      deployment of the relevant distribution mechanism.
-      </p>
-      <p>
-      The project intends to use an automated vesting
-      mechanism for distribution once operational. The
-      deployed smart contract and its actual configuration
-      will govern technical execution and release conditions.
+      The planned distribution begins with the Ethereum
+      mainnet launch, targeted for January 2027. Participants
+      have 12 months to claim. Unclaimed tokens, including
+      any unfilled slots, return to the Community Treasury.
+      The exact claim mechanism will be published before launch.
       </p>
       <p>
       Giveaway entitlements are not transferable before
@@ -910,9 +1003,9 @@ function Terms() {
       <section>
       <h2>06. Wallet Responsibilities</h2>
       <p>
-      Participants are responsible for providing a correct,
-      compatible Ethereum receiving address when requested
-      for token distribution.
+      Participants are responsible for submitting a correct
+      Ethereum address. The registration form checks the
+      EIP-55 checksum when the address uses mixed case.
         </p>
         <p>
         Participants must maintain access to their wallets and
@@ -1015,11 +1108,8 @@ function Terms() {
           confidential credentials.
           </p>
           <p>
-          Personal information will be handled in accordance
-          with the project's applicable privacy practices
-          and relevant privacy legislation. A separate Privacy
-          Policy will explain collection, use, storage, retention,
-          disclosure, and participant rights.
+          Personal information is handled as described in the{" "}
+          <Link className="inline-link" to="/privacy">privacy policy</Link>.
           </p>
           </section>
 
@@ -1085,8 +1175,7 @@ function Terms() {
               communication channels published on this website.
               </p>
               <p>
-              These terms are a project draft and should not
-              be treated as a substitute for independent
+              These terms are not a substitute for independent
               legal advice.
               </p>
               </section>
@@ -1110,7 +1199,7 @@ function Community() {
     TESTOSTERONE is the people following the TST project, talking about
     it, and reading the record published here. Official announcements
     go out on X. Conversation happens in Discord. This website holds
-    the token facts, the allocation discussion, and the Founders 50 rules.
+    the token facts, the allocation record, and the Founders 50 rules.
     </p>
 
     <p>
@@ -1164,9 +1253,8 @@ function Community() {
     <p className="eyebrow">CAMPAIGN</p>
     <h3>Founders 50</h3>
     <p>
-    Fifty places, 10,000 TST each, reserved inside the fixed supply.
-    The entry address is a public Solana identifier. Ethereum distribution
-    comes later.
+    Fifty places, 10,000 TST each, inside the Project Development
+    allocation. Registration uses a public Ethereum address.
     </p>
     <span>READ THE REQUIREMENTS</span>
     </Link>
@@ -1175,8 +1263,8 @@ function Community() {
     <p className="eyebrow">PUBLIC PROGRESS</p>
     <h3>Tracker</h3>
     <p>
-    A read-only list of pending and eligible entries, with wallets shortened
-    and no private notes.
+    A read-only list of pending and eligible entries. Each row shows a
+    slot, the public wallet address on the entry, and the four checks.
     </p>
     <span>OPEN THE TRACKER</span>
     </Link>
@@ -1218,7 +1306,6 @@ function Community() {
 
 const trackerRequirements = [
   { key: 'x_liked_status', label: 'Liked post' },
-  { key: 'x_followed_status', label: 'Followed account' },
   { key: 'x_reposted_status', label: 'Reposted post' },
   { key: 'x_wallet_commented_status', label: 'Wallet comment' },
   { key: 'discord_joined_status', label: 'Joined Discord' },
@@ -1313,7 +1400,7 @@ function PublicTracker({ refreshKey = 0 }: { refreshKey?: number }) {
       <thead>
       <tr>
       <th scope="col">#</th>
-      <th scope="col">WALLET ADDRESS</th>
+      <th scope="col">PUBLIC ADDRESS</th>
 
       {trackerRequirements.map((requirement) => (
         <th scope="col" key={requirement.key}>
@@ -1384,13 +1471,22 @@ function Founders50() {
       return
     }
 
+    const checksummedWallet = toChecksumAddress(walletAddress)
+
+    if (!checksummedWallet) {
+      setRegistrationError(
+        'Enter a valid Ethereum address. Solana addresses are not accepted.',
+      )
+      return
+    }
+
     setRegistering(true)
 
     try {
       const { data, error: registrationSupabaseError } =
       await supabase.functions.invoke('founders-50-register', {
         body: {
-          walletAddress,
+          walletAddress: checksummedWallet,
           socialHandle,
           submissionUrl,
           turnstileToken,
@@ -1440,8 +1536,11 @@ function Founders50() {
     </h1>
 
     <p>
-    The first 50 eligible participants will receive an entitlement
-    to claim 10,000 TST each at the planned January 2027 launch.
+    The first 50 verified Ethereum addresses each have a claim on 10,000 TST,
+    paid from the Project Development allocation at 1,000 TST per month for
+    10 months. The claim window is 12 months from the planned January 2027
+    launch. Unclaimed tokens return to the Community Treasury. The claim
+    mechanism itself is planned and is not built.
     </p>
 
     <div className="token-stats founders-stats">
@@ -1466,9 +1565,8 @@ function Founders50() {
     <div className="requirement-grid">
     {[
       'Like the official TST promotion post on X',
-      'Follow the official TST account on X',
       'Repost the official TST promotion post',
-      'Comment with a public Solana wallet address',
+      'Comment with a public Ethereum wallet address',
       'Join the official TST Discord',
     ].map((requirement, index) => (
       <div key={requirement}>
@@ -1481,23 +1579,23 @@ function Founders50() {
     <h2>REGISTER YOUR WALLET</h2>
 
     <p>
-    Submit the public Solana address you used in the X comment, plus your
-    X username. That address identifies the entry. It is not the Ethereum
-    address that would receive TST. Eligible participants get separate
-    instructions for a compatible Ethereum receiving address. Your entry
-    is reviewed before eligibility is confirmed. Never submit a private
-    key or recovery phrase.
+    Submit the public Ethereum address you used in the X comment, plus your
+    X username. It must be a 0x address with 40 hex characters. Mixed case
+    has to match <CryptoTerm term="eip-55" />. Solana addresses are not
+    accepted. Your entry is reviewed before eligibility is confirmed.
+    Never submit a private key or recovery phrase.
     </p>
 
     <form className="registration-form" onSubmit={handleRegistration}>
-    <label htmlFor="founders-wallet">SOLANA WALLET ADDRESS</label>
+    <label htmlFor="founders-wallet">ETHEREUM WALLET ADDRESS</label>
     <input
     id="founders-wallet"
     type="text"
     value={walletAddress}
     onChange={(event) => setWalletAddress(event.target.value.trim())}
-    placeholder="Your public Solana wallet address"
-    maxLength={44}
+    placeholder="0x..."
+    maxLength={42}
+    spellCheck={false}
     autoComplete="off"
     required
     />
@@ -1581,10 +1679,19 @@ function Founders50() {
 
 
 
+type AdminMfa =
+  | { phase: 'checking' }
+  | { phase: 'ready' }
+  | { phase: 'enroll'; factorId: string; qr: string; secret: string }
+  | { phase: 'verify'; factorId: string }
+  | { phase: 'blocked'; message: string }
+
 function Admin() {
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null)
   const [loading, setLoading] = useState(true)
   const [authorized, setAuthorized] = useState<boolean | null>(null)
+  const [mfa, setMfa] = useState<AdminMfa>({ phase: 'checking' })
+  const [mfaCode, setMfaCode] = useState('')
   const [error, setError] = useState('')
   const [entries, setEntries] = useState<AdminEntry[]>([])
   const [saving, setSaving] = useState(false)
@@ -1597,7 +1704,6 @@ function Admin() {
 
   const requirements = [
     { key: 'x_liked_status', label: 'Liked X post' },
-    { key: 'x_followed_status', label: 'Followed X account' },
     { key: 'x_reposted_status', label: 'Reposted X post' },
     { key: 'x_wallet_commented_status', label: 'Wallet comment' },
     { key: 'discord_joined_status', label: 'Joined Discord' },
@@ -1624,6 +1730,8 @@ function Admin() {
     supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null)
       setAuthorized(null)
+      setMfa({ phase: 'checking' })
+      setMfaCode('')
       setEntries([])
       setError('')
     })
@@ -1667,6 +1775,86 @@ function Admin() {
 
     let active = true
 
+    async function prepareMfa() {
+      const level = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+
+      if (!active) return
+
+      if (level.error || level.data?.currentLevel === 'aal2') {
+        if (level.error || !level.data) {
+          setMfa({
+            phase: 'blocked',
+            message: 'Authenticator status could not be checked.',
+          })
+          return
+        }
+
+        setMfa({ phase: 'ready' })
+        return
+      }
+
+      const factors = await supabase.auth.mfa.listFactors()
+
+      if (!active) return
+
+      if (factors.error || !factors.data) {
+        setMfa({
+          phase: 'blocked',
+          message: 'Enable authenticator sign-in for this project before using admin actions.',
+        })
+        return
+      }
+
+      const verified = factors.data.totp.find((factor) => factor.status === 'verified')
+
+      if (verified) {
+        setMfa({ phase: 'verify', factorId: verified.id })
+        return
+      }
+
+      for (const factor of factors.data.totp) {
+        if (factor.status !== 'verified') {
+          await supabase.auth.mfa.unenroll({ factorId: factor.id })
+        }
+      }
+
+      if (!active) return
+
+      const enrolled = await supabase.auth.mfa.enroll({
+        factorType: 'totp',
+        friendlyName: 'TST admin',
+      })
+
+      if (!active) return
+
+      if (enrolled.error || !enrolled.data?.totp) {
+        setMfa({
+          phase: 'blocked',
+          message: 'An authenticator could not be enrolled. Enable TOTP for this project, then sign in again.',
+        })
+        return
+      }
+
+      setMfa({
+        phase: 'enroll',
+        factorId: enrolled.data.id,
+        qr: enrolled.data.totp.qr_code,
+        secret: enrolled.data.totp.secret,
+      })
+    }
+
+    void prepareMfa()
+
+    return () => {
+      active = false
+    }
+  }, [authorized])
+
+  useEffect(() => {
+    if (mfa.phase !== 'ready') return
+
+    let active = true
+
     async function loadEntries() {
       setSaving(true)
       setError('')
@@ -1690,7 +1878,7 @@ function Admin() {
     return () => {
       active = false
     }
-  }, [authorized, listVersion])
+  }, [mfa.phase, listVersion])
 
   async function handleGitHubLogin() {
     setError('')
@@ -1717,17 +1905,59 @@ function Admin() {
 
     setUser(null)
     setAuthorized(null)
+    setMfa({ phase: 'checking' })
+    setMfaCode('')
     setEntries([])
+  }
+
+  async function confirmMfa(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    if (mfa.phase !== 'enroll' && mfa.phase !== 'verify') return
+
+    const code = mfaCode.replace(/\s/g, '')
+
+    if (!/^\d{6}$/.test(code)) {
+      setError('Enter the 6-digit code from your authenticator.')
+      return
+    }
+
+    setSaving(true)
+    setError('')
+
+    const challenge = await supabase.auth.mfa.challenge({ factorId: mfa.factorId })
+
+    if (challenge.error || !challenge.data) {
+      setError('The authenticator challenge could not be started.')
+      setSaving(false)
+      return
+    }
+
+    const verified = await supabase.auth.mfa.verify({
+      factorId: mfa.factorId,
+      challengeId: challenge.data.id,
+      code,
+    })
+
+    if (verified.error) {
+      setError('That authenticator code was not accepted.')
+      setSaving(false)
+      return
+    }
+
+    setMfaCode('')
+    setMfa({ phase: 'ready' })
+    setSaving(false)
   }
 
   async function addParticipant(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const cleanWallet = wallet.trim()
+    const checksummedWallet = toChecksumAddress(wallet)
     const cleanHandle = handle.trim()
 
-    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(cleanWallet)) {
-      setError('Enter the public Solana address that identifies this entry.')
+    if (!checksummedWallet) {
+      setError('Enter a valid Ethereum address. Solana addresses are not accepted.')
       return
     }
 
@@ -1741,7 +1971,7 @@ function Admin() {
 
     const result = await invokeAdmin({
       action: 'create',
-      walletAddress: cleanWallet,
+      walletAddress: checksummedWallet,
       socialHandle: cleanHandle,
       submissionUrl: submissionUrl.trim(),
       notes: notes.trim(),
@@ -1779,7 +2009,6 @@ function Admin() {
     if (field === 'status' && value === 'eligible') {
       const requiredStatuses = [
         entry.x_liked_status,
-        entry.x_followed_status,
         entry.x_reposted_status,
         entry.x_wallet_commented_status,
         entry.discord_joined_status,
@@ -1787,7 +2016,7 @@ function Admin() {
 
       if (!requiredStatuses.every(status => status === 'verified')) {
         setError(
-          'All five requirements must be verified before an entry can be marked eligible.'
+          'The four published requirements must be verified before an entry can be marked eligible.'
         )
         setSaving(false)
         return
@@ -1871,7 +2100,58 @@ function Admin() {
       </section>
     )}
 
-    {!loading && user && authorized === true && (
+    {!loading && user && authorized === true && mfa.phase === 'checking' && (
+      <p>Checking authenticator...</p>
+    )}
+
+    {!loading && user && authorized === true && mfa.phase === 'blocked' && (
+      <section className="admin-login">
+      <p className="tracker-error">{mfa.message}</p>
+      <button className="gold-button" onClick={handleLogout}>
+      SIGN OUT
+      </button>
+      </section>
+    )}
+
+    {!loading && user && authorized === true && (mfa.phase === 'enroll' || mfa.phase === 'verify') && (
+      <section className="admin-login">
+      <h2>{mfa.phase === 'enroll' ? 'SET UP AUTHENTICATOR' : 'AUTHENTICATOR CODE'}</h2>
+      <p>
+      Admin changes stay locked until this session has a verified authenticator code.
+      </p>
+      {mfa.phase === 'enroll' && mfa.qr.startsWith('data:image/') && (
+        <img className="mfa-qr" src={mfa.qr} alt="Authenticator setup code" />
+      )}
+      {mfa.phase === 'enroll' && (
+        <p className="mfa-secret">
+        Setup key: <code>{mfa.secret}</code>
+        </p>
+      )}
+      <form onSubmit={confirmMfa}>
+      <label htmlFor="admin-mfa-code">6-DIGIT CODE</label>
+      <input
+      id="admin-mfa-code"
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      value={mfaCode}
+      onChange={(event) => setMfaCode(event.target.value)}
+      maxLength={6}
+      required
+      />
+      {error && (
+        <p className="tracker-error" role="alert">{error}</p>
+      )}
+      <button className="gold-button" type="submit" disabled={saving}>
+      {saving ? 'CHECKING...' : 'CONFIRM CODE'}
+      </button>
+      </form>
+      <button className="gold-button" onClick={handleLogout}>
+      SIGN OUT
+      </button>
+      </section>
+    )}
+
+    {!loading && user && authorized === true && mfa.phase === 'ready' && (
       <>
       <section className="admin-dashboard">
       <div className="tracker-summary">
@@ -1897,12 +2177,15 @@ function Admin() {
       <h2>ADD PARTICIPANT</h2>
 
       <form className="admin-login" onSubmit={addParticipant}>
-      <label htmlFor="participant-wallet">SOLANA WALLET ADDRESS</label>
+      <label htmlFor="participant-wallet">ETHEREUM WALLET ADDRESS</label>
       <input
       id="participant-wallet"
       value={wallet}
-      onChange={e => setWallet(e.target.value)}
-      placeholder="Enter public Solana wallet"
+      onChange={e => setWallet(e.target.value.trim())}
+      placeholder="0x..."
+      maxLength={42}
+      spellCheck={false}
+      autoComplete="off"
       required
       />
 
@@ -2065,8 +2348,10 @@ function TrackerPage() {
 
     <p>
     This page lists Founders 50 entries that are pending or eligible.
-    Each wallet is shortened to its first and last characters. The
-    page only reads the public record.
+    Each row shows the slot number, the public wallet address recorded
+    for that entry, like, repost, comment, and Discord, and whether the
+    entry is eligible. Notes, X handles, and emails stay off this page.
+    The page cannot change a record.
     </p>
 
     <PublicTracker />
@@ -2089,12 +2374,14 @@ function App() {
     <Route path="/allocation" element={<Allocation />} />
     <Route path="/roadmap" element={<Roadmap />} />
     <Route path="/whitepaper" element={<Whitepaper />} />
+    <Route path="/governance" element={<Governance />} />
     <Route path="/community" element={<Community />} />
     <Route path="/founders-50" element={<Founders50 />} />
     <Route path="/tracker" element={<TrackerPage />} />
     <Route path="/admin" element={<Admin />} />
     <Route path="/glossary" element={<Glossary />} />
     <Route path="/terms" element={<Terms />} />
+    <Route path="/privacy" element={<Privacy />} />
     <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

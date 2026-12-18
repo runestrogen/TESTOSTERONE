@@ -1,10 +1,8 @@
 // Entry checks shared by the admin edge function.
-// The database function apply_tst_admin_entry repeats these checks.
-// The Solana-shaped pattern is the published Founders 50 entry identifier.
-// It is not an Ethereum receiving address. Do not swap it for 0x validation
-// unless the project owner changes the campaign rules.
+// The database function apply_tst_admin_entry repeats the shape check.
+// EIP-55 checksum validation lives in ethereumAddress.ts.
 
-export const SOLANA_ENTRY_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
+import { toChecksumAddress } from "./ethereumAddress.ts"
 export const X_HANDLE = /^[A-Za-z0-9_]{1,15}$/
 export const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -79,12 +77,12 @@ export function validateAdminRequest(body: unknown): AdminRequest {
   }
 
   if (action === "create") {
-    const walletAddress = cleanString(record.walletAddress)
+    const walletAddress = toChecksumAddress(cleanString(record.walletAddress))
     const socialHandle = cleanHandle(cleanString(record.socialHandle))
     const submissionUrl = cleanString(record.submissionUrl)
     const notes = cleanString(record.notes)
 
-    if (!SOLANA_ENTRY_ADDRESS.test(walletAddress)) {
+    if (!walletAddress) {
       return { ok: false, code: "invalid" }
     }
 

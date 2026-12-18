@@ -6,7 +6,11 @@ The Supabase CLI dump needs Docker or Podman to run `pg_dump`. Neither is instal
 
 Do not run `supabase db push` against production. Do not mark the baseline applied on the remote. That writes migration history and needs a separate yes.
 
-`migrations/20261217223000_admin_boundary.sql` is a later, unapplied change. It adds the admin audit log, moves admin writes into `apply_tst_admin_entry`, shortens public winner addresses, and revokes browser table access. Do not apply it until `founders-50-admin` and the matching website are deployed in the same window. Applying it alone turns off the current admin screen.
+`migrations/20261217223000_admin_boundary.sql` is a later, unapplied change. It adds the admin audit log, moves admin writes into `apply_tst_admin_entry`, shortens public winner addresses, and revokes browser table access. Eligibility in that file uses the four published checks.
+
+`migrations/20261218043000_ethereum_entry_address.sql` is also unapplied. It replaces `submit_tst_entry` so new rows require an Ethereum `0x` address with 40 hex characters, replaces `enforce_tst_eligibility` with the four published checks, adds a case-insensitive wallet unique index, and rejects a new or changed wallet outside that shape. EIP-55 stays in the edge functions. The public tracker function then returns the recorded address instead of a shortened one. An existing row is not rewritten, and there is no table check that would fail on it.
+
+Do not apply either file until `founders-50-admin` and the matching website are deployed in the same window. Applying the admin migration alone turns off the current admin screen. The admin function also requires an authenticator session (`aal2`), so TOTP must be enabled on the project first.
 
 `supabase/.temp/` is local link state. It stays untracked.
 

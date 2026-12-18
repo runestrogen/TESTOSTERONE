@@ -27,9 +27,10 @@
 --    supabase_admin defaults are attempted and skipped with a warning if this
 --    migration role is not allowed to change them.
 --
--- The Solana-shaped wallet check is unchanged. Published terms use that
--- address as the Founders 50 entry identifier. The Ethereum receiving address
--- is a later distribution step.
+-- New entries must be Ethereum addresses: 0x and 40 hex characters.
+-- EIP-55 is enforced by the edge functions before this function runs.
+-- Eligibility uses the four published checks: like, repost, wallet comment,
+-- and Discord. The older follow column is no longer required.
 
 alter default privileges for role postgres in schema public
     revoke all on tables from anon, authenticated;
@@ -253,7 +254,7 @@ begin
         v_url := nullif(btrim(coalesce(v_payload->>'submissionUrl', '')), '');
         v_notes := nullif(btrim(coalesce(v_payload->>'notes', '')), '');
 
-        if v_wallet !~ '^[1-9A-HJ-NP-Za-km-z]{32,44}$'
+        if v_wallet !~ '^0x[0-9a-fA-F]{40}$'
            or v_handle !~ '^[A-Za-z0-9_]{1,15}$'
            or (v_notes is not null and char_length(v_notes) > 2000)
            or (
@@ -438,7 +439,6 @@ begin
 
     if v_status = 'eligible' and (
         v_x_liked <> 'verified'
-        or v_x_followed <> 'verified'
         or v_x_reposted <> 'verified'
         or v_x_wallet <> 'verified'
         or v_discord <> 'verified'
@@ -538,7 +538,7 @@ exception
     when check_violation then
         return jsonb_build_object('ok', false, 'code', 'invalid');
     when raise_exception then
-        if sqlerrm like '%all five requirements%' then
+        if sqlerrm like '%requirements verified%' then
             return jsonb_build_object('ok', false, 'code', 'not_eligible');
         end if;
         raise;

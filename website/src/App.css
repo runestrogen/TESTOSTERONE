@@ -344,6 +344,18 @@ footer small {
   letter-spacing: 2px;
 }
 
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  margin: 0 0 28px;
+  letter-spacing: 2px;
+}
+
+.footer-links a:hover {
+  color: var(--gold);
+}
+
 .footer {
   border-top: 1px solid #28231b;
 }
@@ -677,6 +689,17 @@ footer small {
 }
 
 @media (max-width: 750px) {
+  .nav-links a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .nav-button,
+  .nav-menu-button {
+    min-height: 44px;
+  }
+
   .hero {
     min-height: 0;
     padding: 80px 8% 70px;
@@ -1219,4 +1242,98 @@ footer small {
   .glossary-list {
     grid-template-columns: 1fr;
   }
+}
+
+.markdown-document {
+  max-width: 760px;
+}
+
+.markdown-document h1,
+.markdown-document h2,
+.markdown-document h3 {
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.markdown-document h1 {
+  margin-top: 48px;
+  font-size: clamp(40px, 6vw, 64px);
+}
+
+.markdown-document h2 {
+  margin-top: 42px;
+  color: var(--gold);
+}
+
+.markdown-document p,
+.markdown-document li {
+  color: #c8c2b8;
+  line-height: 1.75;
+}
+
+.markdown-document a {
+  color: var(--gold);
+}
+
+.markdown-document blockquote {
+  margin: 28px 0;
+  padding: 18px 22px;
+  border-left: 2px solid var(--gold);
+  background: #15120e;
+  color: #d7c7a2;
+}
+
+.markdown-document code {
+  color: var(--gold);
+  font-size: 0.92em;
+}
+
+.markdown-document hr {
+  margin: 36px 0;
+  border: 0;
+  border-top: 1px solid #51432e;
+}
+
+.document-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin: 28px 0 36px;
+}
+
+.whitepaper-toc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 760px;
+  margin: 8px 0 36px;
+  padding: 18px 20px;
+  border: 1px solid #51432e;
+  background: #15120e;
+}
+
+.whitepaper-toc a {
+  color: var(--gold);
+  font-size: 15px;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+.mfa-qr {
+  display: block;
+  width: 180px;
+  height: 180px;
+  margin: 18px 0;
+  background: #fff;
+  padding: 8px;
+}
+
+.mfa-secret code {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--gold);
+  letter-spacing: 1px;
+  word-break: break-all;
 }

@@ -16,6 +16,7 @@ const STATUS_BY_CODE: Record<string, number> = {
   not_found: 404,
   not_eligible: 409,
   in_use: 409,
+  mfa: 403,
   unavailable: 503,
 };
 
@@ -142,6 +143,12 @@ export default {
 
       if (!adminRow) {
         return failure("forbidden", origin);
+      }
+
+      const tokenClaims = ctx.jwtClaims as { aal?: string } | null;
+
+      if (tokenClaims?.aal !== "aal2") {
+        return failure("mfa", origin);
       }
 
       const { data, error } = await ctx.supabaseAdmin.rpc(

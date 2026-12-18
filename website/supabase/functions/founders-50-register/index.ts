@@ -1,6 +1,7 @@
 
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
+import { toChecksumAddress } from "../_shared/ethereumAddress.ts";
 
 const ALLOWED_HOSTNAMES = new Set([
   "localhost",
@@ -11,8 +12,6 @@ const ALLOWED_ORIGINS = new Set([
   "http://localhost:5173",
   "https://testosteronecoin.shop",
 ]);
-
-const WALLET_PATTERN = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 function corsHeaders(origin: string | null) {
   const headers = new Headers({
@@ -119,8 +118,8 @@ export default {
 
       const walletAddress =
       typeof body.walletAddress === "string"
-      ? body.walletAddress.trim()
-      : "";
+      ? toChecksumAddress(body.walletAddress)
+      : null;
 
       const socialHandle =
       typeof body.socialHandle === "string"
@@ -137,9 +136,9 @@ export default {
       ? body.turnstileToken.trim()
       : "";
 
-      if (!WALLET_PATTERN.test(walletAddress)) {
+      if (!walletAddress) {
         return jsonResponse(
-          { error: "Please enter a valid Solana wallet address." },
+          { error: "Enter a valid Ethereum address. Solana addresses are not accepted." },
           400,
           origin,
         );
