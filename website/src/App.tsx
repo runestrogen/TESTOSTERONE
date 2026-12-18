@@ -19,6 +19,107 @@ type PublicEntry = {
   discord_joined_status: VerificationStatus
 }
 
+type AdminEntry = {
+  id: string
+  wallet_address: string
+  social_handle: string | null
+  status: 'pending' | 'eligible' | 'rejected'
+  submitted_at: string
+  notes: string | null
+  submission_url: string | null
+  x_liked_status: VerificationStatus
+  x_followed_status: VerificationStatus
+  x_reposted_status: VerificationStatus
+  x_wallet_commented_status: VerificationStatus
+  discord_joined_status: VerificationStatus
+}
+
+const ADMIN_ERROR_TEXT: Record<string, string> = {
+  forbidden: 'Access denied. This account cannot perform that action.',
+  invalid: 'That submission could not be accepted. Check the fields and try again.',
+  duplicate: 'This wallet address has already been registered.',
+  not_found: 'That participant could not be found. Refresh and try again.',
+  not_eligible: 'All five requirements must be verified before an entry can be marked eligible.',
+  in_use: 'This participant could not be removed because a later record still refers to it.',
+  unavailable: 'The admin action could not be completed. Please try again.',
+}
+
+function publicErrorText(value: unknown, fallback: string) {
+  if (typeof value !== 'string') return fallback
+
+  const text = value.trim()
+
+  if (
+    text.length === 0 ||
+    text.length > 180 ||
+    /[{}<>]|postgres|syntax|relation|function|jwt|stack|pgrst|\bsql\b/i.test(text)
+  ) {
+    return fallback
+  }
+
+  return text
+}
+
+async function messageFromInvokeError(error: unknown, fallback: string) {
+  if (
+    error &&
+    typeof error === 'object' &&
+    'context' in error &&
+    (error as { context?: unknown }).context instanceof Response
+  ) {
+    const body = await (error as { context: Response }).context
+      .clone()
+      .json()
+      .catch(() => null)
+
+    if (body && typeof body === 'object') {
+      const record = body as { error?: unknown; code?: unknown }
+
+      if (typeof record.code === 'string' && record.code in ADMIN_ERROR_TEXT) {
+        return ADMIN_ERROR_TEXT[record.code]
+      }
+
+      if (typeof record.error === 'string') {
+        return publicErrorText(record.error, fallback)
+      }
+    }
+  }
+
+  return fallback
+}
+
+async function invokeAdmin(body: Record<string, unknown>) {
+  const { data, error } = await supabase.functions.invoke(
+    'founders-50-admin',
+    { body },
+  )
+
+  if (error) {
+    return {
+      ok: false as const,
+      message: await messageFromInvokeError(
+        error,
+        ADMIN_ERROR_TEXT.unavailable,
+      ),
+    }
+  }
+
+  const result = data as { ok?: boolean; code?: string; entries?: AdminEntry[] } | null
+
+  if (!result || result.ok !== true) {
+    const code = result?.code ?? 'unavailable'
+    return {
+      ok: false as const,
+      message: ADMIN_ERROR_TEXT[code] ?? ADMIN_ERROR_TEXT.unavailable,
+    }
+  }
+
+  return {
+    ok: true as const,
+    entries: result.entries ?? [],
+  }
+}
+
 declare global {
   interface Window {
     turnstile?: {
@@ -49,7 +150,9 @@ function TurnstileWidget({
   const widgetIdRef = useRef<string | null>(null)
   const onTokenRef = useRef(onToken)
 
-  onTokenRef.current = onToken
+  useEffect(() => {
+    onTokenRef.current = onToken
+  }, [onToken])
 
   useEffect(() => {
     const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
@@ -131,7 +234,7 @@ function Navbar() {
       if (event.matches) setMenuOpen(false)
     }
 
-    const desktop = window.matchMedia('(min-width: 751px)')
+    const desktop = window.matchMedia('(min-width: 1321px)')
     desktop.addEventListener('change', closeOnDesktop)
 
     return () => desktop.removeEventListener('change', closeOnDesktop)
@@ -303,8 +406,8 @@ function Tokenomics() {
     <p>100,000,000 TST — fixed total supply.</p>
 
     <p>
-    Category percentages are recorded on the
-    <Link className="text-button" to="/allocation">allocation page</Link>.
+    Category percentages are recorded on the{' '}
+    <Link className="inline-link" to="/allocation">allocation page</Link>.
     The agreed supply is published there. The category split is still open.
     </p>
 
@@ -391,10 +494,10 @@ function Allocation() {
     waits for an agreed split.
     </p>
     <p>
-    Eligibility and the published schedule are on the
-    <Link className="text-button" to="/founders-50">Founders 50 page</Link>
-    and in the
-    <Link className="text-button" to="/terms">terms</Link>.
+    Eligibility and the published schedule are on the{' '}
+    <Link className="inline-link" to="/founders-50">Founders 50 page</Link>
+    {' '}and in the{' '}
+    <Link className="inline-link" to="/terms">terms</Link>.
     </p>
     </section>
 
@@ -624,6 +727,12 @@ function Terms() {
 
     <p>Last updated: December 17, 2026</p>
 
+    <p className="terms-notice">
+    These terms are a project draft. They have not received professional
+    legal review, and they are not legal advice or a promise of token
+    value, listings, or returns.
+    </p>
+
     <p>
     These Terms & Conditions govern access to the TESTOSTERONE
     (TST) website, community, token-related information, and
@@ -693,7 +802,7 @@ function Terms() {
       </p>
       <p>
       The Founders 50 campaign reserves 500,000 TST inside
-      that supply. The <Link to="/allocation">allocation page</Link> records
+      that supply. The <Link className="inline-link" to="/allocation">allocation page</Link> records
       the previously discussed split and the later proposal,
       each with its current status.
       </p>
@@ -991,47 +1100,115 @@ function Community() {
   return (
     <Layout>
     <main className="subpage community-page">
-    <p className="eyebrow">JOIN THE MOVEMENT</p>
+    <p className="eyebrow">THE MOVEMENT</p>
 
     <h1>
     THE <span>COMMUNITY.</span>
     </h1>
 
     <p>
-    TESTOSTERONE is more than a token. It's a community built around
-    conviction, independence, and shared ambition.
+    TESTOSTERONE is the people following the TST project, talking about
+    it, and reading the record published here. Official announcements
+    go out on X. Conversation happens in Discord. This website holds
+    the token facts, the allocation discussion, and the Founders 50 rules.
     </p>
 
-    <div className="community-links">
-    <a
-    className="gold-button"
-    href="https://discord.gg/P5zgp6tXTz"
-    target="_blank"
-    rel="noopener noreferrer"
-    >
-    JOIN OUR DISCORD ↗
-    </a>
+    <p>
+    Take part by following those channels and, if you choose, entering
+    the Founders 50 under the published requirements. Read the{' '}
+    <Link className="inline-link" to="/terms">terms</Link>
+    {' '}and the{' '}
+    <Link className="inline-link" to="/glossary">glossary</Link>
+    {' '}first. Nothing here is a promise of token value, listings, or returns.
+    </p>
 
+    <h2>OFFICIAL CHANNELS</h2>
+
+    <div className="community-grid">
     <a
-    className="community-secondary-button"
+    className="community-card"
     href="https://x.com/TST_COINS"
     target="_blank"
     rel="noopener noreferrer"
     >
-    FOLLOW US ON X ↗
+    <p className="eyebrow">ANNOUNCEMENTS</p>
+    <h3>X</h3>
+    <p>Official posts from @TST_COINS, including campaign announcements.</p>
+    <span>FOLLOW @TST_COINS</span>
     </a>
+
+    <a
+    className="community-card"
+    href="https://discord.gg/P5zgp6tXTz"
+    target="_blank"
+    rel="noopener noreferrer"
+    >
+    <p className="eyebrow">CONVERSATION</p>
+    <h3>Discord</h3>
+    <p>The official server for questions and community discussion.</p>
+    <span>JOIN THE SERVER</span>
+    </a>
+
+    <Link className="community-card" to="/">
+    <p className="eyebrow">THE RECORD</p>
+    <h3>Website</h3>
+    <p>testosteronecoin.shop is the published home of the project.</p>
+    <span>BACK TO THE HOME PAGE</span>
+    </Link>
     </div>
 
-    <section className="community-founders">
-    <p className="eyebrow">BE PART OF THE BEGINNING</p>
-    <h2>FOUNDERS 50</h2>
+    <h2>WAYS TO TAKE PART</h2>
+
+    <div className="community-grid community-grid-pair">
+    <Link className="community-card" to="/founders-50">
+    <p className="eyebrow">CAMPAIGN</p>
+    <h3>Founders 50</h3>
     <p>
-    Join the Founders 50 campaign and follow the first chapter of
-    the TESTOSTERONE community.
+    Fifty places, 10,000 TST each, reserved inside the fixed supply.
+    The entry address is a public Solana identifier. Ethereum distribution
+    comes later.
     </p>
-    <a className="text-button" href="/founders-50">
-    EXPLORE FOUNDERS 50 ↗
-    </a>
+    <span>READ THE REQUIREMENTS</span>
+    </Link>
+
+    <Link className="community-card" to="/tracker">
+    <p className="eyebrow">PUBLIC PROGRESS</p>
+    <h3>Tracker</h3>
+    <p>
+    A read-only list of pending and eligible entries, with wallets shortened
+    and no private notes.
+    </p>
+    <span>OPEN THE TRACKER</span>
+    </Link>
+
+    <Link className="community-card" to="/allocation">
+    <p className="eyebrow">SUPPLY</p>
+    <h3>Allocation</h3>
+    <p>
+    The agreed 100,000,000 supply, the Founders 50 reserve, and the splits
+    that are still only a discussion or a proposal.
+    </p>
+    <span>SEE THE RECORD</span>
+    </Link>
+
+    <Link className="community-card" to="/roadmap">
+    <p className="eyebrow">PROJECT UPDATES</p>
+    <h3>Roadmap</h3>
+    <p>
+    The published phases, including the planned Ethereum mainnet launch
+    in January 2027.
+    </p>
+    <span>FOLLOW THE PHASES</span>
+    </Link>
+    </div>
+
+    <section className="community-note">
+    <h2>HOW ANNOUNCEMENTS WORK</h2>
+    <p>
+    Treat a post as official when it comes from @TST_COINS, the official
+    Discord, or this website. The project does not publish a live member
+    count here. Questions about a promotion go through those same channels.
+    </p>
     </section>
     </main>
     </Layout>
@@ -1083,7 +1260,6 @@ function PublicTracker({ refreshKey = 0 }: { refreshKey?: number }) {
       if (!active) return
 
       if (supabaseError) {
-        console.error('Public tracker Supabase error:', supabaseError)
         setError('The participant list could not be loaded.')
         setEntries([])
       } else {
@@ -1103,9 +1279,15 @@ function PublicTracker({ refreshKey = 0 }: { refreshKey?: number }) {
   return (
     <div className="tracker-section">
     <div className="tracker-summary">
-    <span>PARTICIPANT PROGRESS</span>
-    <span>{entries.length} / 50 PARTICIPANTS</span>
+    <span>{entries.length} LISTED</span>
+    <span>50 PLACE CAP</span>
     </div>
+
+    {!loading && !error && entries.length > 0 && (
+      <p className="tracker-scroll-hint">
+      Swipe sideways to see every check. Rejected entries are not listed.
+      </p>
+    )}
 
     {loading && (
       <div className="tracker-empty">
@@ -1216,26 +1398,12 @@ function Founders50() {
       })
 
       if (registrationSupabaseError) {
-        let message = registrationSupabaseError.message
-
-        if (
-          'context' in registrationSupabaseError &&
-          registrationSupabaseError.context instanceof Response
-        ) {
-          const responseBody = await registrationSupabaseError.context
-          .clone()
-          .json()
-          .catch(() => null)
-
-          if (
-            responseBody &&
-            typeof responseBody.error === 'string'
-          ) {
-            message = responseBody.error
-          }
-        }
-
-        setRegistrationError(message)
+        setRegistrationError(
+          await messageFromInvokeError(
+            registrationSupabaseError,
+            'We could not complete your registration. Please try again.',
+          ),
+        )
         setTurnstileToken('')
         setTurnstileResetKey((key) => key + 1)
         return
@@ -1251,8 +1419,7 @@ function Founders50() {
       setTurnstileToken('')
       setTurnstileResetKey((key) => key + 1)
       setTrackerRefresh((key) => key + 1)
-    } catch (err) {
-      console.error('Registration error:', err)
+    } catch {
       setRegistrationError(
         'Something went wrong. Please try again.'
       )
@@ -1314,8 +1481,12 @@ function Founders50() {
     <h2>REGISTER YOUR WALLET</h2>
 
     <p>
-    Submit your Solana wallet and X username to enter the Founders 50.
-    Your entry will be reviewed before eligibility is confirmed.
+    Submit the public Solana address you used in the X comment, plus your
+    X username. That address identifies the entry. It is not the Ethereum
+    address that would receive TST. Eligible participants get separate
+    instructions for a compatible Ethereum receiving address. Your entry
+    is reviewed before eligibility is confirmed. Never submit a private
+    key or recovery phrase.
     </p>
 
     <form className="registration-form" onSubmit={handleRegistration}>
@@ -1411,27 +1582,13 @@ function Founders50() {
 
 
 function Admin() {
-  type AdminEntry = {
-    id: string
-    wallet_address: string
-    social_handle: string | null
-    status: 'pending' | 'eligible' | 'rejected'
-    submitted_at: string
-    notes: string | null
-    submission_url: string | null
-    x_liked_status: VerificationStatus
-    x_followed_status: VerificationStatus
-    x_reposted_status: VerificationStatus
-    x_wallet_commented_status: VerificationStatus
-    discord_joined_status: VerificationStatus
-  }
-
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null)
   const [loading, setLoading] = useState(true)
   const [authorized, setAuthorized] = useState<boolean | null>(null)
   const [error, setError] = useState('')
   const [entries, setEntries] = useState<AdminEntry[]>([])
   const [saving, setSaving] = useState(false)
+  const [listVersion, setListVersion] = useState(0)
 
   const [wallet, setWallet] = useState('')
   const [handle, setHandle] = useState('')
@@ -1454,7 +1611,9 @@ function Admin() {
 
       if (!active) return
 
-        if (error) setError(error.message)
+        if (error) {
+          setError('Sign-in could not be checked. Please try again.')
+        }
           setUser(data.session?.user ?? null)
           setLoading(false)
     }
@@ -1489,7 +1648,7 @@ function Admin() {
       if (!active) return
 
         if (error) {
-          setError(error.message)
+          setError('Administrator access could not be verified.')
           setAuthorized(false)
         } else {
           setAuthorized(data === true)
@@ -1503,29 +1662,35 @@ function Admin() {
     }
   }, [user])
 
-  async function loadEntries() {
-    setSaving(true)
-    setError('')
-
-    const { data, error } = await supabase
-    .from('giveaway_entries')
-    .select('*')
-    .order('submitted_at', { ascending: true })
-
-    if (error) {
-      setError(error.message)
-    } else {
-      setEntries((data ?? []) as AdminEntry[])
-    }
-
-    setSaving(false)
-  }
-
   useEffect(() => {
-    if (authorized === true) {
-      loadEntries()
+    if (authorized !== true) return
+
+    let active = true
+
+    async function loadEntries() {
+      setSaving(true)
+      setError('')
+
+      const result = await invokeAdmin({ action: 'list' })
+
+      if (!active) return
+
+      if (!result.ok) {
+        setError(result.message)
+        setEntries([])
+      } else {
+        setEntries(result.entries)
+      }
+
+      setSaving(false)
     }
-  }, [authorized])
+
+    void loadEntries()
+
+    return () => {
+      active = false
+    }
+  }, [authorized, listVersion])
 
   async function handleGitHubLogin() {
     setError('')
@@ -1537,14 +1702,16 @@ function Admin() {
       },
     })
 
-    if (error) setError(error.message)
+    if (error) {
+      setError('GitHub sign-in could not be started.')
+    }
   }
 
   async function handleLogout() {
     const { error } = await supabase.auth.signOut()
 
     if (error) {
-      setError(error.message)
+      setError('Sign-out could not be completed. Please try again.')
       return
     }
 
@@ -1560,7 +1727,7 @@ function Admin() {
     const cleanHandle = handle.trim()
 
     if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(cleanWallet)) {
-      setError('Please enter a valid-looking Solana wallet address.')
+      setError('Enter the public Solana address that identifies this entry.')
       return
     }
 
@@ -1572,29 +1739,26 @@ function Admin() {
     setSaving(true)
     setError('')
 
-    const { error } = await supabase
-    .from('giveaway_entries')
-    .insert({
-      wallet_address: cleanWallet,
-      social_handle: cleanHandle,
-      submission_url: submissionUrl.trim() || null,
-            notes: notes.trim() || null,
-            status: 'pending',
+    const result = await invokeAdmin({
+      action: 'create',
+      walletAddress: cleanWallet,
+      socialHandle: cleanHandle,
+      submissionUrl: submissionUrl.trim(),
+      notes: notes.trim(),
     })
 
-    if (error) {
-      setError(error.message)
+    if (!result.ok) {
+      setError(result.message)
     } else {
       setWallet('')
       setHandle('')
       setSubmissionUrl('')
       setNotes('')
-      await loadEntries()
+      setListVersion((version) => version + 1)
     }
 
     setSaving(false)
   }
-
 
   async function updateEntry(
     id: string,
@@ -1607,7 +1771,7 @@ function Admin() {
     const entry = entries.find(item => item.id === id)
 
     if (!entry) {
-      setError('Participant not found. Please refresh and try again.')
+      setError('That participant could not be found. Refresh and try again.')
       setSaving(false)
       return
     }
@@ -1623,68 +1787,46 @@ function Admin() {
 
       if (!requiredStatuses.every(status => status === 'verified')) {
         setError(
-          'Cannot mark this participant Eligible. All five requirements must be verified first.'
+          'All five requirements must be verified before an entry can be marked eligible.'
         )
         setSaving(false)
         return
       }
     }
 
-    const updates: Record<string, string | null> = {
+    const result = await invokeAdmin({
+      action: 'update',
+      entryId: id,
       [field]: value,
-    }
+    })
 
-    const verificationTimestampFields: Record<string, string> = {
-      x_liked_status: 'x_liked_verified_at',
-      x_followed_status: 'x_followed_verified_at',
-      x_reposted_status: 'x_reposted_verified_at',
-      x_wallet_commented_status: 'x_wallet_commented_verified_at',
-      discord_joined_status: 'discord_joined_verified_at',
-    }
-
-    if (verificationTimestampFields[field]) {
-      updates[verificationTimestampFields[field]] =
-      value === 'verified' ? new Date().toISOString() : null
-    }
-
-    if (field === 'status') {
-      updates.verified_at =
-      value === 'eligible' ? new Date().toISOString() : null
-    }
-
-    const { error } = await supabase
-    .from('giveaway_entries')
-    .update(updates)
-    .eq('id', id)
-
-    if (error) {
-      setError(error.message)
+    if (!result.ok) {
+      setError(result.message)
     } else {
-      await loadEntries()
+      setListVersion((version) => version + 1)
     }
 
     setSaving(false)
   }
 
-
   async function deleteEntry(id: string) {
     if (!window.confirm('Permanently delete this participant?')) return
 
-      setSaving(true)
-      setError('')
+    setSaving(true)
+    setError('')
 
-      const { error } = await supabase
-      .from('giveaway_entries')
-      .delete()
-      .eq('id', id)
+    const result = await invokeAdmin({
+      action: 'delete',
+      entryId: id,
+    })
 
-      if (error) {
-        setError(error.message)
-      } else {
-        await loadEntries()
-      }
+    if (!result.ok) {
+      setError(result.message)
+    } else {
+      setListVersion((version) => version + 1)
+    }
 
-      setSaving(false)
+    setSaving(false)
   }
 
   function statusClass(status: string) {
@@ -1805,7 +1947,7 @@ function Admin() {
       <span>REGISTERED PARTICIPANTS</span>
       <button
       className="gold-button"
-      onClick={loadEntries}
+      onClick={() => setListVersion((version) => version + 1)}
       disabled={saving}
       >
       REFRESH
@@ -1951,9 +2093,9 @@ function App() {
     <Route path="/founders-50" element={<Founders50 />} />
     <Route path="/tracker" element={<TrackerPage />} />
     <Route path="/admin" element={<Admin />} />
-    <Route path="*" element={<Navigate to="/" replace />} />
     <Route path="/glossary" element={<Glossary />} />
     <Route path="/terms" element={<Terms />} />
+    <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }

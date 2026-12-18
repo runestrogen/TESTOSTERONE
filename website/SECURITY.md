@@ -21,7 +21,9 @@ Anonymous select, insert, update, and delete against `giveaway_entries` returned
 
 The founders registration edge function uses the service role to call `check_founders50_rate_limit` and to insert into `giveaway_entries`.
 
-Browser admin writes are still direct table changes from an authenticated admin session. No audit log table exists in `public`. Both of those are still open.
+On the live database, browser admin writes are still direct table changes from an authenticated admin session. No audit log table exists in `public` yet. The branch `website/security-community` adds both, in code only. `migrations/20261217223000_admin_boundary.sql` has not been applied. The `founders-50-admin` edge function has not been deployed. Until those ship together, the live admin screen can still write `giveaway_entries` from the browser when the caller is in `tst_admins`.
+
+That unapplied migration also drops `TST admins manage entries`, `TST admins manage winners`, and `TST admins manage claims`. After it is applied, `anon` and `authenticated` have no table privileges and no permissive policy, so a later grant by itself does not restore browser writes. `service_role` still bypasses row level security. The migration also revokes the broad default privileges for objects later created by `postgres`. None of that is live.
 
 `enforce_tst_eligibility_trigger` runs before insert or update of `status` and the five verification columns. It rejects `status = 'eligible'` unless all five are `verified`.
 
@@ -51,12 +53,18 @@ The function body deletes, counts, and inserts `private.founders50_rate_limit_ev
 
 ## Other public functions
 
-`get_tst_public_winners` is executable by `anon` and returns `wallet_address`, `allocation`, and `announced_at`. The anonymous call returned HTTP 200 and zero rows.
+`get_tst_public_winners` is executable by `anon`. On the live database it still returns `wallet_address`, `allocation`, and `announced_at`. The anonymous call on 17 December 2026 returned HTTP 200 and zero rows. The unapplied migration replaces that return column with `wallet_display` (first four and last four characters). The website does not call this function.
 
-`submit_tst_entry` is executable by `service_role` only. It was not called. The function rejects wallet text that does not match the Solana-shaped pattern `^[1-9A-HJ-NP-Za-km-z]{32,44}$`. TST is an Ethereum ERC-20. This baseline does not change that check.
+`submit_tst_entry` is executable by `service_role` only. It was not called. The function rejects wallet text that does not match the Solana-shaped pattern `^[1-9A-HJ-NP-Za-km-z]{32,44}$`. That pattern is the published Founders 50 entry identifier. The terms say the Ethereum receiving address is collected later for distribution. This change does not alter the pattern.
 
-`enforce_tst_eligibility` is the trigger function. Execute is granted to `public` as well as `anon`, `authenticated`, and `service_role`.
+`enforce_tst_eligibility` is the trigger function. On the live database, execute is granted to `public` as well as `anon`, `authenticated`, and `service_role`. The unapplied migration leaves execute for `service_role`.
+
+## Branch versus production
+
+`website/security-community` moves admin list, create, update, and delete behind `founders-50-admin`. That function requires a user JWT for this project, checks `tst_admins`, and calls `apply_tst_admin_entry`. The SQL function checks `tst_admins` again, validates the payload, and writes `admin_audit_log` in the same transaction. The log stores the admin user id, the action, the record id, and verification status with a shortened wallet. It does not store notes, a full wallet, a social handle, or an email. Client roles receive no privileges on the log. Update, delete, and truncate are rejected by trigger.
+
+None of that is live until the migration is applied and the edge function is deployed. This file does not mean the production project has those controls.
 
 ## Still open
 
-Browser admin writes and the missing audit log are still open. The Solana-shaped wallet check, the lack of security headers, and the client-side admin screen are also unchanged. A non-admin authenticated session was not tested.
+The live project still has browser admin writes and no audit log. Authenticated non-admin access was not tested: there is no second account. `postgres` and `service_role` have `rolbypassrls`, so forced row level security does not constrain them. A person with the service-role key can still write `giveaway_entries` directly. That key must stay off the website. The Solana entry-identifier check is unchanged on purpose. Security headers in `public/_headers` are not the same thing as these database controls, and they are not live until Cloudflare Pages serves the new build.

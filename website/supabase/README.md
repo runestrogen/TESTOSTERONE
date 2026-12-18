@@ -4,7 +4,9 @@
 
 The Supabase CLI dump needs Docker or Podman to run `pg_dump`. Neither is installed here, so this file was read from the linked project with `supabase db query --remote --read-only` and reviewed before it was copied in.
 
-Do not run `supabase db push` with this file against production. Do not mark the baseline applied on the remote. That writes migration history and needs a separate yes.
+Do not run `supabase db push` against production. Do not mark the baseline applied on the remote. That writes migration history and needs a separate yes.
+
+`migrations/20261217223000_admin_boundary.sql` is a later, unapplied change. It adds the admin audit log, moves admin writes into `apply_tst_admin_entry`, shortens public winner addresses, and revokes browser table access. Do not apply it until `founders-50-admin` and the matching website are deployed in the same window. Applying it alone turns off the current admin screen.
 
 `supabase/.temp/` is local link state. It stays untracked.
 

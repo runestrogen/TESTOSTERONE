@@ -58,9 +58,9 @@ a {
 
 .nav-links {
   display: flex;
-  gap: 35px;
+  gap: 18px;
   font-size: 10px;
-  letter-spacing: 2px;
+  letter-spacing: 1.6px;
   color: #aaa49a;
 }
 
@@ -88,6 +88,11 @@ a {
   font-size: 10px;
   letter-spacing: 2px;
   cursor: pointer;
+}
+
+.nav-menu-button:hover {
+  background: var(--gold);
+  color: #090909;
 }
 
 /* HERO */
@@ -148,12 +153,45 @@ h2 span {
 }
 
 .gold-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
   background: var(--gold);
   color: #100e0a;
   padding: 17px 25px;
   font-size: 10px;
   letter-spacing: 2px;
   font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .2s ease;
+}
+
+.gold-button:hover {
+  background: #d8bc86;
+}
+
+.gold-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.inline-link {
+  color: var(--gold);
+  font-size: inherit;
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inline-link:hover {
+  color: #e0c48a;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
 }
 
 .text-button {
@@ -314,7 +352,7 @@ footer small {
 
 .subpage {
   min-height: 75vh;
-  padding: 120px 12%;
+  padding: 88px max(24px, calc((100% - 1120px) / 2)) 72px;
   background:
   radial-gradient(ellipse at 80% 15%, #30251755 0%, transparent 40%),
   #0b0b0b;
@@ -332,24 +370,24 @@ footer small {
 
 .subpage > p:not(.eyebrow) {
   color: #aaa49a;
-  max-width: 650px;
+  max-width: 68ch;
   font-size: 15px;
-  line-height: 2;
+  line-height: 1.75;
 }
 
 .subpage h2 {
   font-family: 'Cormorant Garamond', serif;
   font-size: 35px;
   font-weight: 500;
-  margin-top: 75px;
+  margin-top: 52px;
   color: var(--gold);
 }
 
 .allocation-page section p {
   color: #aaa49a;
-  max-width: 650px;
+  max-width: 68ch;
   font-size: 15px;
-  line-height: 2;
+  line-height: 1.75;
 }
 
 .allocation-list {
@@ -461,10 +499,49 @@ footer small {
 
 /* PUBLIC PARTICIPANT TRACKER */
 
-.tracker-table {
-  margin-top: 30px;
-  border: 1px solid #51432e;
+.tracker-table-wrapper {
   overflow-x: auto;
+  margin-top: 18px;
+  border: 1px solid #51432e;
+}
+
+.tracker-scroll-hint {
+  display: none;
+  margin: 14px 0 0;
+  color: #8c8579;
+  font-size: 12px;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.tracker-table {
+  width: 100%;
+  min-width: 880px;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+}
+
+.tracker-table th,
+.tracker-table td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #30291f;
+  color: #c3bbae;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.tracker-table th {
+  background: #1b1813;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+.wallet-cell {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
 }
 
 .tracker-heading,
@@ -558,7 +635,11 @@ footer small {
 
 /* RESPONSIVE LAYOUT */
 
-@media (max-width: 750px) {
+.nav-links a {
+  white-space: nowrap;
+}
+
+@media (max-width: 1320px) {
   .navbar {
     height: auto;
     min-height: 80px;
@@ -582,7 +663,7 @@ footer small {
     flex-direction: column;
     gap: 18px;
     order: 4;
-    padding-top: 8px;
+    padding: 8px 0 6px;
   }
 
   .nav-links.is-open {
@@ -593,12 +674,15 @@ footer small {
     padding: 11px 13px;
     font-size: 9px;
   }
+}
 
+@media (max-width: 750px) {
   .hero {
-    padding: 100px 8% 90px;
+    min-height: 0;
+    padding: 80px 8% 70px;
     flex-direction: column;
     align-items: flex-start;
-    gap: 70px;
+    gap: 48px;
   }
 
   .hero-emblem {
@@ -632,7 +716,7 @@ footer small {
   }
 
   .subpage {
-    padding: 85px 8%;
+    padding: 72px 24px 64px;
   }
 
   .subpage > h1 {
@@ -654,6 +738,10 @@ footer small {
 
   .founders-stats div:last-child {
     border-bottom: none;
+  }
+
+  .tracker-scroll-hint {
+    display: block;
   }
 }
 
@@ -866,51 +954,111 @@ footer small {
 
 /* COMMUNITY PAGE */
 
-.community-links {
+.community-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.community-grid-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.community-card {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 40px;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+  padding: 28px;
+  border: 1px solid #51432e;
+  background: #100f0d;
+  color: inherit;
+  transition: border-color .2s ease, background .2s ease;
 }
 
-.community-links a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 28px;
-  text-decoration: none;
-  font-size: 10px;
-  letter-spacing: 2px;
-  transition: 0.25s ease;
+.community-card:hover {
+  border-color: var(--gold);
+  background: #16130f;
 }
 
-.community-secondary-button {
-  border: 1px solid var(--gold);
+.community-card .eyebrow {
+  margin: 0;
+}
+
+.community-card h3 {
+  margin: 0;
+  color: var(--ivory);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.community-card p:not(.eyebrow) {
+  margin: 0;
+  color: #aaa49a;
+  font-size: 14px;
+  letter-spacing: 0;
+  line-height: 1.7;
+}
+
+.community-card span {
+  margin-top: auto;
   color: var(--gold);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
 }
 
-.community-secondary-button:hover {
-  background: var(--gold);
-  color: #0b0b0b;
-}
-
-.community-founders {
-  max-width: 650px;
-  margin-top: 100px;
-  padding-top: 35px;
-  border-top: 1px solid #51432e;
-}
-
-.community-founders h2 {
+.community-note {
+  max-width: 680px;
   margin-top: 20px;
 }
 
-.community-founders p:not(.eyebrow) {
+.community-note p {
   color: #aaa49a;
-  font-size: 14px;
-  line-height: 2;
-  margin-bottom: 25px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.terms-page section p,
+.terms-page li,
+.terms-notice {
+  max-width: 68ch;
+  color: #aaa49a;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.terms-page ul {
+  max-width: 68ch;
+  padding-left: 1.2rem;
+  color: #c3bbae;
+}
+
+.terms-notice {
+  margin: 28px 0 10px;
+  padding: 18px 20px;
+  border: 1px solid #51432e;
+  background: #100f0d;
+}
+
+@media (max-width: 980px) {
+  .community-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .community-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .community-card {
+    padding: 22px;
+  }
 }
 
 /* ========================================
@@ -1009,7 +1157,7 @@ footer small {
 }
 /* ========================================
  *  TST CRYPTO GLOSSARY PAGE
- = *======================================= */
+ * ======================================== */
 
 .glossary-page {
   max-width: 1100px;

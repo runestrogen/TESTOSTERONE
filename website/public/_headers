@@ -1,5 +1,9 @@
 # Cloudflare Pages headers. Served with the built site.
-# HSTS is one year and does not include subdomains or preload.
+# HSTS is one year. includeSubDomains and preload are omitted until every
+# subdomain is confirmed to stay on HTTPS.
+# style-src-attr allows the style attributes Turnstile uses to size its frame.
+# script-src does not allow unsafe-inline.
+# Supabase is limited to the testosterone_tst project host.
 
 /*
   X-Content-Type-Options: nosniff
@@ -7,4 +11,4 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://ykjbcprljdtbqzqlxppc.supabase.co; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ykjbcprljdtbqzqlxppc.supabase.co wss://ykjbcprljdtbqzqlxppc.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; upgrade-insecure-requests

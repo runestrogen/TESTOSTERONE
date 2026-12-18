@@ -352,10 +352,20 @@ export default {
         );
       }
 
+      if (!data?.id) {
+        return jsonResponse(
+          {
+            error:
+            "We could not complete your registration. Please try again.",
+          },
+          500,
+          origin,
+        );
+      }
+
       return jsonResponse(
         {
           success: true,
-          entryId: data.id,
           message: "Your registration has been received.",
         },
         201,
