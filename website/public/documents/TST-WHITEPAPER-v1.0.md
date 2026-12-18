@@ -144,10 +144,13 @@ The official site (https://testosteronecoin.shop) is separate from the Ethereum 
 - **No hidden supply mechanics:** No automatic rebasing, no stealth supply changes, and no admin functions that can freeze or alter user balances.
 
 ### Understanding Supply Categories (For Beginners)
-Not every token in the `100,000,000 TST` cap is circulating on day one. To keep things clear, TST separates its supply into three transparent buckets:
-1. **Circulating supply:** Tokens actively available to the public (public distribution, permanently burned Uniswap v2 liquidity pool tokens, and vested Founders 50 claims).
-2. **Reserved supply:** Tokens held in publicly labeled, separate wallets for defined project purposes (the 24-month Project Development allocation and the `2,000,000 TST/year`-capped Community Treasury).
-3. **Conditional supply:** Tokens that release only when specific rules are met—such as Founders 50 tokens vesting monthly (`1,000 TST/month` over `10 months`).
+Not every token in the `100,000,000 TST` cap is available to the public on day one. The only numbers that add up to that cap are the four rows in Section 6. The labels below describe those rows. They are not a second allocation, and they are not added together.
+1. **Public distribution (`60,000,000 TST`).** Tokens intended for the fair public launch. This document does not state a circulating-supply number. No official contract, public distribution, or liquidity pool exists yet.
+2. **Liquidity (`20,000,000 TST`).** TST intended for the Uniswap v2 pool. These tokens remain TST and stay inside the cap. The asset to be sent to `0x000…dEaD` is the Uniswap v2 LP token, which is the claim receipt for that pool and is not TST. Sending that LP token to the dead address does not burn the `20,000,000 TST`. The burn has not happened.
+3. **Project Development (`10,000,000 TST`), reserved.** Held for NORTHSOL COLLECTIVE to use over 24 months. This row already includes the Founders 50 allocation. Those `500,000 TST` are not counted again on top of the `10,000,000`.
+4. **Founders 50 (`500,000 TST`), conditional and inside Project Development.** Fifty participants at `10,000 TST` each, released at `1,000 TST` per month for 10 months, with a 12-month claim window. Unclaimed tokens return to the Community Treasury. Until a monthly amount is actually claimed, this is not an additional supply figure and it is not a circulating figure.
+5. **Community Treasury (`10,000,000 TST`), reserved.** Spending is capped at `2,000,000 TST` per year. NORTHSOL COLLECTIVE stewards it at first. A quarterly elected board is planned, and that process is still being designed.
+**Status words.** "Already distributed," "reserved," and "conditional" describe the status of tokens inside those four rows. They do not create extra piles of TST.
 
 ### Holding Mechanics & Community Alignment *(No Contract Bloat)*
 Rather than adding risky smart-contract gimmicks like reflection taxes, staking yields, or buyback promises, TST keeps its `ERC-20` token contract completely minimal (`0%` tax, fixed `100,000,000 TST` cap) and focuses on straightforward, community-first reasons to hold:
@@ -158,14 +161,14 @@ Rather than adding risky smart-contract gimmicks like reflection taxes, staking 
 
 ## 6. Allocation and Distribution
 
-TST is built around a **fair public launch** philosophy, **no personal founder or creator wallet**, a clearly bounded **24-month Project Development allocation** managed by **NORTHSOL COLLECTIVE**, permanently burned Uniswap v2 liquidity, and a capped **Community Treasury**.
+TST is built around a **fair public launch** philosophy, **no personal founder or creator wallet**, a clearly bounded **24-month Project Development allocation** managed by **NORTHSOL COLLECTIVE**, Uniswap v2 LP tokens that are planned to be permanently burned, and a capped **Community Treasury**. The burned asset is the LP token, not the TST placed in the pool.
 
 ### Finalized Allocation Breakdown (`100,000,000 TST` Total)
 
 | Category | Allocation | Share | Stewardship & Release Rules |
 |---|---|---|---|
 | **Public Distribution** | `60,000,000 TST` | `60%` | Fair public distribution at Ethereum Mainnet launch. |
-| **Liquidity** | `20,000,000 TST` | `20%` | Paired with `ETH` into a public **Uniswap v2** pool at launch, with **LP tokens permanently burned** (sent to `0x000…dEaD`). |
+| **Liquidity** | `20,000,000 TST` | `20%` | Paired with `ETH` into a public **Uniswap v2** pool at launch. The pool's LP tokens, which are not TST, are to be sent to `0x000…dEaD`. That burn has not happened. The `20,000,000 TST` remain in the pool. |
 | **Project Development** *(includes Founders 50)* | `10,000,000 TST` | `10%` | Managed by **NORTHSOL COLLECTIVE over a 24-month span** to fund development, operations, and launch campaigns. Includes the `500,000 TST` (`0.5%`) **Founders 50** allocation, leaving `9,500,000 TST` (`9.5%`) for project development. No personal founder/creator wallet exists. |
 | **Community Treasury** | `10,000,000 TST` | `10%` | Subject to a hard spending cap of **`2,000,000 TST` per year**. Held in separate, publicly labeled wallets listed on `testosteronecoin.shop` from day one; initially stewarded by **NORTHSOL COLLECTIVE**, transitioning to a **quarterly elected board of directors** (see Section 9). |
 

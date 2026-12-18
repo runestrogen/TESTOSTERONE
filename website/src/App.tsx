@@ -480,7 +480,7 @@ function Allocation() {
     no personal founder wallet. The four categories below are the record.
     </p>
 
-    <div className="token-stats">
+    <div className="token-stats allocation-stats">
     <div>
     <strong>60M</strong>
     <span>PUBLIC DISTRIBUTION</span>
@@ -492,10 +492,20 @@ function Allocation() {
     </div>
 
     <div>
-    <strong>20M</strong>
-    <span>DEVELOPMENT AND TREASURY</span>
+    <strong>10M</strong>
+    <span>PROJECT DEVELOPMENT</span>
+    </div>
+
+    <div>
+    <strong>10M</strong>
+    <span>COMMUNITY TREASURY</span>
     </div>
     </div>
+
+    <p>
+    Founders 50 is 500,000 TST inside the 10,000,000 Project Development
+    allocation. It is not a fifth category.
+    </p>
 
     <section>
     <h2>THE RECORD</h2>
@@ -521,7 +531,7 @@ function Allocation() {
     <td><CryptoTerm term="liquidity" /></td>
     <td>20,000,000 TST</td>
     <td>20%</td>
-    <td>Uniswap v2 pool. LP tokens are planned to be burned</td>
+    <td>Uniswap v2 pool. The LP tokens, which are not TST, are planned to be burned. The TST stays in the pool.</td>
     </tr>
     <tr>
     <td>Project Development</td>
@@ -561,34 +571,33 @@ function Allocation() {
     <section>
     <h2>CIRCULATING, RESERVED, AND CONDITIONAL</h2>
     <p>
-    Whitepaper v1.0 uses three labels. They describe the same 100,000,000 TST.
-    They are not a second allocation, and this page does not add them into
-    another total. No circulating-supply number is published here, because
-    the contract and the wallets do not exist yet.
+    The four allocation rows are the only figures that add up to 100,000,000 TST.
+    The labels below describe those rows. They are not a second allocation.
+    This page does not publish a circulating-supply number, because no official
+    contract, public distribution, or liquidity pool exists yet.
     </p>
     <ul className="allocation-list">
     <li>
-    Circulating, using the whitepaper&apos;s description: tokens actively
-    available to the public. It names the public distribution, permanently
-    burned Uniswap v2 liquidity-provider tokens, and vested Founders 50 claims.
+    Public distribution is 60,000,000 TST, intended for the fair public launch.
     </li>
     <li>
-    Reserved: the 24-month Project Development allocation and the Community
-    Treasury, held in publicly labeled wallets once those wallets exist.
+    Liquidity is 20,000,000 TST for the Uniswap v2 pool. Those TST stay in the
+    pool. The asset planned for the dead address is the Uniswap LP token, which
+    is not TST. That burn has not happened.
     </li>
     <li>
-    Conditional: tokens that release only when a rule is met. The whitepaper&apos;s
-    example is Founders 50, at 1,000 TST per month for 10 months.
+    Project Development is 10,000,000 TST, reserved for NORTHSOL COLLECTIVE over
+    24 months. Founders 50 is 500,000 TST inside this row.
+    </li>
+    <li>
+    Founders 50 is conditional: 1,000 TST per month for 10 months, with a
+    12-month claim window. Unclaimed tokens return to the Community Treasury.
+    </li>
+    <li>
+    Community Treasury is 10,000,000 TST, reserved, with a spending cap of
+    2,000,000 TST per year.
     </li>
     </ul>
-    <p>
-    Two points in that wording are flagged for review. Burned liquidity-provider
-    tokens are the claim receipt for the pool. Burning them is not the same
-    thing as burning the 20,000,000 TST, which stay in the pool. Founders 50
-    is also inside the reserved Project Development allocation, and it is
-    named again as conditional supply. This page keeps both statements and
-    does not pick a new meaning.
-    </p>
     </section>
 
     <section>

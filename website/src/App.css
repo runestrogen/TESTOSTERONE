@@ -292,6 +292,20 @@ h2 span {
   margin-top: 60px;
 }
 
+.allocation-stats {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 1100px) {
+  .allocation-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .allocation-stats div:nth-child(2) {
+    border-right: none;
+  }
+}
+
 .token-stats div {
   padding: 40px 20px;
   display: flex;
