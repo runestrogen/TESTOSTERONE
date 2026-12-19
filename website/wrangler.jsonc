@@ -1,0 +1,17 @@
+{
+  // Updates the existing Worker named testosteronecoin.
+  // The name and account are pinned so a deploy cannot create a Pages
+  // project or a second Worker. Custom domains are already attached in
+  // Cloudflare. This file does not declare routes or domains, so those
+  // attachments stay where they are.
+  "name": "testosteronecoin",
+  "account_id": "b3d0ca8252c9598440b161327b49e0a6",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    // The live Worker returns the site for unknown paths, including /admin.
+    "not_found_handling": "single-page-application"
+  }
+}

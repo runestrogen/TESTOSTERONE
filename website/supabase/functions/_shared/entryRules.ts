@@ -34,7 +34,7 @@ const SUBMISSION_HOSTS = new Set([
   "www.twitter.com",
 ])
 
-export type AdminAction = "list" | "create" | "update" | "delete"
+export type AdminAction = "list" | "create" | "update" | "delete" | "correct_wallet"
 
 export type AdminRequest =
   | { ok: true; action: AdminAction; payload: Record<string, string | null> }
@@ -106,7 +106,7 @@ export function validateAdminRequest(body: unknown): AdminRequest {
     }
   }
 
-  if (action !== "update" && action !== "delete") {
+  if (action !== "update" && action !== "delete" && action !== "correct_wallet") {
     return { ok: false, code: "invalid" }
   }
 
@@ -118,6 +118,16 @@ export function validateAdminRequest(body: unknown): AdminRequest {
 
   if (action === "delete") {
     return { ok: true, action, payload: { entryId } }
+  }
+
+  if (action === "correct_wallet") {
+    const walletAddress = toChecksumAddress(cleanString(record.walletAddress))
+
+    if (!walletAddress) {
+      return { ok: false, code: "invalid" }
+    }
+
+    return { ok: true, action, payload: { entryId, walletAddress } }
   }
 
   const payload: Record<string, string | null> = { entryId }

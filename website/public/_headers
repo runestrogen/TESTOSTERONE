@@ -1,4 +1,4 @@
-# Cloudflare Pages headers. Served with the built site.
+# Asset response headers for the testosteronecoin Worker. Served with the built site.
 # HSTS is one year. includeSubDomains and preload are omitted until every
 # subdomain is confirmed to stay on HTTPS.
 # style-src-attr allows the style attributes Turnstile uses to size its frame.

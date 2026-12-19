@@ -1,13 +1,19 @@
 import CryptoTerm from "./components/CryptoTerm";
 import { glossary } from "./data/glossary";
 import { toChecksumAddress } from "./lib/ethereumAddress";
+import { registerV5Payload } from "./lib/registerV5";
+import RegistrationModeProvider from "./lib/RegistrationModeProvider";
+import {
+  useRegistrationMode,
+  type RegistrationMode,
+} from "./lib/registrationMode";
 import GovernancePage from "./pages/GovernancePage";
 import PrivacyPage from "./pages/PrivacyPage";
 import WhitepaperPage from "./pages/WhitepaperPage";
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, Routes, Route, Navigate } from 'react-router-dom'
-import { supabase } from './lib/supabase'
+import { supabase, supabaseConfigError } from './lib/supabase'
 import './App.css'
 
 type VerificationStatus = 'pending' | 'verified' | 'rejected'
@@ -36,6 +42,7 @@ type AdminEntry = {
   x_reposted_status: VerificationStatus
   x_wallet_commented_status: VerificationStatus
   discord_joined_status: VerificationStatus
+  wallet_correction_required?: boolean
 }
 
 const ADMIN_ERROR_TEXT: Record<string, string> = {
@@ -44,9 +51,30 @@ const ADMIN_ERROR_TEXT: Record<string, string> = {
   duplicate: 'This wallet address has already been registered.',
   not_found: 'That participant could not be found. Refresh and try again.',
   not_eligible: 'The four published requirements must be verified before an entry can be marked eligible.',
+  wallet_correction: 'This registration needs an Ethereum address before it can be marked eligible. The existing registration was kept.',
   in_use: 'This participant could not be removed because a later record still refers to it.',
   mfa: 'An authenticator code is required before this action can run.',
   unavailable: 'The admin action could not be completed. Please try again.',
+}
+
+function safeSubmissionHref(value: string | null) {
+  if (!value) return null
+
+  try {
+    const url = new URL(value)
+    const host = url.hostname.toLowerCase()
+
+    if (
+      url.protocol !== 'https:' ||
+      !['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com'].includes(host)
+    ) {
+      return null
+    }
+
+    return url.toString()
+  } catch {
+    return null
+  }
 }
 
 function publicErrorText(value: unknown, fallback: string) {
@@ -557,11 +585,11 @@ function Allocation() {
     allocation: 50 participants at 10,000 TST each. That leaves 9,500,000 TST
     for development. Each place vests at 1,000 TST per month for 10 months.
     Unclaimed tokens, including empty slots, return to the Community Treasury
-    after a 12-month claim window. Registration uses an Ethereum address.
+    after a 12-month claim window. Registration uses {useRegistrationMode() === 'solana' ? 'a public Solana wallet address' : 'an Ethereum address'}.
     See the <Link className="inline-link" to="/founders-50">Founders 50 page</Link>.
     </p>
     <p>
-    The four checks and the claim rules are on the{" "}
+    The {useRegistrationMode() === 'solana' ? 'participation checks' : 'four checks'} and the claim rules are on the{" "}
     <Link className="inline-link" to="/founders-50">Founders 50 page</Link>
     {" "}and in the{" "}
     <Link className="inline-link" to="/terms">terms</Link>.
@@ -795,6 +823,7 @@ function Glossary() {
     <input
     type="search"
     className="glossary-search"
+    aria-label="Search crypto terms"
     placeholder="Search crypto terms..."
     value={search}
     onChange={(event) => setSearch(event.target.value)}
@@ -937,8 +966,11 @@ function Terms() {
 
       <ul>
       <li>Like the official TST announcement on X.</li>
+      {useRegistrationMode() === 'solana' && (
+        <li>Follow the official TST account on X.</li>
+      )}
       <li>Repost the official announcement.</li>
-      <li>Comment on the announcement with a public Ethereum wallet address.</li>
+      <li>Comment on the announcement with a public {useRegistrationMode() === 'solana' ? 'Solana wallet' : 'Ethereum wallet'} address.</li>
       <li>Join the official TST Discord community.</li>
       <li>Complete the official giveaway registration process.</li>
       </ul>
@@ -967,12 +999,25 @@ function Terms() {
       </p>
 
       <p>
-      The Ethereum address submitted in the X comment is
-      the Founders 50 entry address. It must be a 0x address
-      with 40 hex characters. Solana addresses are not
-      accepted. That address is the intended receiving
-      address for the Ethereum distribution. Do not send a
-      private key or a recovery phrase.
+      {useRegistrationMode() === 'solana' ? (
+        <>
+        The Solana wallet address submitted in the X
+        comment is used as an entry identifier. It is
+        not necessarily the receiving address for the
+        Ethereum distribution. Eligible participants
+        will receive separate instructions for providing
+        a compatible Ethereum receiving address.
+        </>
+      ) : (
+        <>
+        The Ethereum address submitted in the X comment is
+        the Founders 50 entry address. It must be a 0x address
+        with 40 hex characters. Solana addresses are not
+        accepted. That address is the intended receiving
+        address for the Ethereum distribution. Do not send a
+        private key or a recovery phrase.
+        </>
+      )}
       </p>
 
       <p>
@@ -1012,9 +1057,18 @@ function Terms() {
       <section>
       <h2>06. Wallet Responsibilities</h2>
       <p>
-      Participants are responsible for submitting a correct
-      Ethereum address. The registration form checks the
-      EIP-55 checksum when the address uses mixed case.
+      {useRegistrationMode() === 'solana' ? (
+        <>
+        Participants are responsible for submitting a correct
+        Solana wallet address.
+        </>
+      ) : (
+        <>
+        Participants are responsible for submitting a correct
+        Ethereum address. The registration form checks the
+        EIP-55 checksum when the address uses mixed case.
+        </>
+      )}
         </p>
         <p>
         Participants must maintain access to their wallets and
@@ -1263,7 +1317,7 @@ function Community() {
     <h3>Founders 50</h3>
     <p>
     Fifty places, 10,000 TST each, inside the Project Development
-    allocation. Registration uses a public Ethereum address.
+    allocation. Registration uses a public {useRegistrationMode() === 'solana' ? 'Solana wallet' : 'Ethereum'} address.
     </p>
     <span>READ THE REQUIREMENTS</span>
     </Link>
@@ -1320,6 +1374,14 @@ const trackerRequirements = [
   { key: 'discord_joined_status', label: 'Joined Discord' },
 ] as const
 
+const liveTrackerRequirements = [
+  { key: 'x_liked_status', label: 'Liked post' },
+  { key: 'x_followed_status', label: 'Followed account' },
+  { key: 'x_reposted_status', label: 'Reposted post' },
+  { key: 'x_wallet_commented_status', label: 'Wallet comment' },
+  { key: 'discord_joined_status', label: 'Joined Discord' },
+] as const
+
 function trackerStatusLabel(status: string) {
   switch (status) {
     case 'verified':
@@ -1338,6 +1400,9 @@ function trackerStatusClass(status: string) {
 }
 
 function PublicTracker({ refreshKey = 0 }: { refreshKey?: number }) {
+  const registrationMode = useRegistrationMode()
+  const visibleTrackerRequirements =
+    registrationMode === 'solana' ? liveTrackerRequirements : trackerRequirements
   const [entries, setEntries] = useState<PublicEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -1411,7 +1476,7 @@ function PublicTracker({ refreshKey = 0 }: { refreshKey?: number }) {
       <th scope="col">#</th>
       <th scope="col">PUBLIC ADDRESS</th>
 
-      {trackerRequirements.map((requirement) => (
+      {visibleTrackerRequirements.map((requirement) => (
         <th scope="col" key={requirement.key}>
         {requirement.label}
         </th>
@@ -1430,7 +1495,7 @@ function PublicTracker({ refreshKey = 0 }: { refreshKey?: number }) {
         {entry.wallet_display}
         </td>
 
-        {trackerRequirements.map((requirement) => {
+        {visibleTrackerRequirements.map((requirement) => {
           const status = entry[requirement.key]
 
           return (
@@ -1458,6 +1523,8 @@ function PublicTracker({ refreshKey = 0 }: { refreshKey?: number }) {
 }
 
 function Founders50() {
+  const registrationMode = useRegistrationMode()
+  const solanaRegistration = registrationMode === 'solana'
   const [trackerRefresh, setTrackerRefresh] = useState(0)
   const [walletAddress, setWalletAddress] = useState('')
   const [socialHandle, setSocialHandle] = useState('')
@@ -1480,9 +1547,11 @@ function Founders50() {
       return
     }
 
-    const checksummedWallet = toChecksumAddress(walletAddress)
+    const checksummedWallet = solanaRegistration
+      ? null
+      : toChecksumAddress(walletAddress)
 
-    if (!checksummedWallet) {
+    if (!solanaRegistration && !checksummedWallet) {
       setRegistrationError(
         'Enter a valid Ethereum address. Solana addresses are not accepted.',
       )
@@ -1494,21 +1563,51 @@ function Founders50() {
     try {
       const { data, error: registrationSupabaseError } =
       await supabase.functions.invoke('founders-50-register', {
-        body: {
-          walletAddress: checksummedWallet,
-          socialHandle,
-          submissionUrl,
-          turnstileToken,
-        },
+        body: solanaRegistration
+          ? registerV5Payload({
+              walletAddress,
+              socialHandle,
+              submissionUrl,
+              turnstileToken,
+            })
+          : {
+              walletAddress: checksummedWallet,
+              socialHandle,
+              submissionUrl,
+              turnstileToken,
+            },
       })
 
       if (registrationSupabaseError) {
-        setRegistrationError(
-          await messageFromInvokeError(
-            registrationSupabaseError,
-            'We could not complete your registration. Please try again.',
-          ),
-        )
+        if (solanaRegistration) {
+          let message = registrationSupabaseError.message
+
+          if (
+            'context' in registrationSupabaseError &&
+            registrationSupabaseError.context instanceof Response
+          ) {
+            const responseBody = await registrationSupabaseError.context
+              .clone()
+              .json()
+              .catch(() => null)
+
+            if (
+              responseBody &&
+              typeof responseBody.error === 'string'
+            ) {
+              message = responseBody.error
+            }
+          }
+
+          setRegistrationError(message)
+        } else {
+          setRegistrationError(
+            await messageFromInvokeError(
+              registrationSupabaseError,
+              'We could not complete your registration. Please try again.',
+            ),
+          )
+        }
         setTurnstileToken('')
         setTurnstileResetKey((key) => key + 1)
         return
@@ -1545,11 +1644,9 @@ function Founders50() {
     </h1>
 
     <p>
-    The first 50 verified Ethereum addresses each have a claim on 10,000 TST,
-    paid from the Project Development allocation at 1,000 TST per month for
-    10 months. The claim window is 12 months from the planned January 2027
-    launch. Unclaimed tokens return to the Community Treasury. The claim
-    mechanism itself is planned and is not built.
+    {solanaRegistration
+      ? 'The first 50 eligible participants will receive an entitlement to claim 10,000 TST each at the planned January 2027 launch.'
+      : 'The first 50 verified Ethereum addresses each have a claim on 10,000 TST, paid from the Project Development allocation at 1,000 TST per month for 10 months. The claim window is 12 months from the planned January 2027 launch. Unclaimed tokens return to the Community Treasury. The claim mechanism itself is planned and is not built.'}
     </p>
 
     <div className="token-stats founders-stats">
@@ -1572,12 +1669,21 @@ function Founders50() {
     <h2>HOW TO PARTICIPATE</h2>
 
     <div className="requirement-grid">
-    {[
-      'Like the official TST promotion post on X',
-      'Repost the official TST promotion post',
-      'Comment with a public Ethereum wallet address',
-      'Join the official TST Discord',
-    ].map((requirement, index) => (
+    {(solanaRegistration
+      ? [
+          'Like the official TST promotion post on X',
+          'Follow the official TST account on X',
+          'Repost the official TST promotion post',
+          'Comment with a public Solana wallet address',
+          'Join the official TST Discord',
+        ]
+      : [
+          'Like the official TST promotion post on X',
+          'Repost the official TST promotion post',
+          'Comment with a public Ethereum wallet address',
+          'Join the official TST Discord',
+        ]
+    ).map((requirement, index) => (
       <div key={requirement}>
       <strong>0{index + 1}</strong>
       <p>{requirement}</p>
@@ -1588,23 +1694,34 @@ function Founders50() {
     <h2>REGISTER YOUR WALLET</h2>
 
     <p>
-    Submit the public Ethereum address you used in the X comment, plus your
-    X username. It must be a 0x address with 40 hex characters. Mixed case
-    has to match <CryptoTerm term="eip-55" />. Solana addresses are not
-    accepted. Your entry is reviewed before eligibility is confirmed.
-    Never submit a private key or recovery phrase.
+    {solanaRegistration ? (
+      <>
+      Submit your Solana wallet and X username to enter the Founders 50.
+      Your entry will be reviewed before eligibility is confirmed.
+      </>
+    ) : (
+      <>
+      Submit the public Ethereum address you used in the X comment, plus your
+      X username. It must be a 0x address with 40 hex characters. Mixed case
+      has to match <CryptoTerm term="eip-55" />. Solana addresses are not
+      accepted. Your entry is reviewed before eligibility is confirmed.
+      Never submit a private key or recovery phrase.
+      </>
+    )}
     </p>
 
     <form className="registration-form" onSubmit={handleRegistration}>
-    <label htmlFor="founders-wallet">ETHEREUM WALLET ADDRESS</label>
+    <label htmlFor="founders-wallet">
+    {solanaRegistration ? 'SOLANA WALLET ADDRESS' : 'ETHEREUM WALLET ADDRESS'}
+    </label>
     <input
     id="founders-wallet"
     type="text"
     value={walletAddress}
     onChange={(event) => setWalletAddress(event.target.value.trim())}
-    placeholder="0x..."
-    maxLength={42}
-    spellCheck={false}
+    placeholder={solanaRegistration ? 'Your public Solana wallet address' : '0x...'}
+    maxLength={solanaRegistration ? 44 : 42}
+    spellCheck={solanaRegistration ? undefined : false}
     autoComplete="off"
     required
     />
@@ -1697,7 +1814,7 @@ type AdminMfa =
 
 function Admin() {
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => supabaseConfigError === null)
   const [authorized, setAuthorized] = useState<boolean | null>(null)
   const [mfa, setMfa] = useState<AdminMfa>({ phase: 'checking' })
   const [mfaCode, setMfaCode] = useState('')
@@ -1710,6 +1827,7 @@ function Admin() {
   const [handle, setHandle] = useState('')
   const [submissionUrl, setSubmissionUrl] = useState('')
   const [notes, setNotes] = useState('')
+  const [correctionWallets, setCorrectionWallets] = useState<Record<string, string>>({})
 
   const requirements = [
     { key: 'x_liked_status', label: 'Liked X post' },
@@ -1719,6 +1837,8 @@ function Admin() {
   ] as const
 
   useEffect(() => {
+    if (supabaseConfigError) return
+
     let active = true
 
     async function loadSession() {
@@ -1890,6 +2010,11 @@ function Admin() {
   }, [mfa.phase, listVersion])
 
   async function handleGitHubLogin() {
+    if (supabaseConfigError) {
+      setError(supabaseConfigError)
+      return
+    }
+
     setError('')
 
     const { error } = await supabase.auth.signInWithOAuth({
@@ -2016,6 +2141,12 @@ function Admin() {
     }
 
     if (field === 'status' && value === 'eligible') {
+      if (entry.wallet_correction_required) {
+        setError(ADMIN_ERROR_TEXT.wallet_correction)
+        setSaving(false)
+        return
+      }
+
       const requiredStatuses = [
         entry.x_liked_status,
         entry.x_reposted_status,
@@ -2041,6 +2172,33 @@ function Admin() {
     if (!result.ok) {
       setError(result.message)
     } else {
+      setListVersion((version) => version + 1)
+    }
+
+    setSaving(false)
+  }
+
+  async function correctWallet(id: string) {
+    const checksum = toChecksumAddress(correctionWallets[id] ?? '')
+
+    if (!checksum) {
+      setError('Enter a valid Ethereum address. Solana addresses are not accepted.')
+      return
+    }
+
+    setSaving(true)
+    setError('')
+
+    const result = await invokeAdmin({
+      action: 'correct_wallet',
+      entryId: id,
+      walletAddress: checksum,
+    })
+
+    if (!result.ok) {
+      setError(result.message)
+    } else {
+      setCorrectionWallets((current) => ({ ...current, [id]: '' }))
       setListVersion((version) => version + 1)
     }
 
@@ -2087,7 +2245,15 @@ function Admin() {
       <h2>ADMIN SIGN IN</h2>
       <p>Continue securely with your GitHub account.</p>
 
-      <button className="gold-button" onClick={handleGitHubLogin}>
+      {supabaseConfigError && (
+        <p className="config-error" role="alert">{supabaseConfigError}</p>
+      )}
+
+      <button
+      className="gold-button"
+      onClick={handleGitHubLogin}
+      disabled={supabaseConfigError !== null}
+      >
       CONTINUE WITH GITHUB
       </button>
       </section>
@@ -2252,7 +2418,10 @@ function Admin() {
         </div>
       )}
 
-      {entries.map((entry, index) => (
+      {entries.map((entry, index) => {
+        const submissionHref = safeSubmissionHref(entry.submission_url)
+
+        return (
         <section className="admin-entry" key={entry.id}>
         <div className="tracker-summary">
         <span>PARTICIPANT #{index + 1}</span>
@@ -2263,6 +2432,40 @@ function Admin() {
 
         <p><strong>WALLET</strong></p>
         <p className="wallet-cell">{entry.wallet_address}</p>
+        {entry.wallet_correction_required && (
+          <form
+            className="admin-login"
+            onSubmit={(event) => {
+              event.preventDefault()
+              void correctWallet(entry.id)
+            }}
+          >
+            <p>
+              Ethereum address required. This registration is kept.
+              It is not a Founders 50 participant until this wallet is
+              replaced with an Ethereum address.
+            </p>
+            <label htmlFor={`correct-wallet-${entry.id}`}>REPLACEMENT ETHEREUM ADDRESS</label>
+            <input
+              id={`correct-wallet-${entry.id}`}
+              value={correctionWallets[entry.id] ?? ''}
+              onChange={(event) =>
+                setCorrectionWallets((current) => ({
+                  ...current,
+                  [entry.id]: event.target.value.trim(),
+                }))
+              }
+              placeholder="0x..."
+              maxLength={42}
+              spellCheck={false}
+              autoComplete="off"
+              required
+            />
+            <button className="gold-button" type="submit" disabled={saving}>
+              {saving ? 'SAVING...' : 'REPLACE WITH ETHEREUM ADDRESS'}
+            </button>
+          </form>
+        )}
 
         <p><strong>X HANDLE</strong></p>
         <p>{entry.social_handle || 'Not provided'}</p>
@@ -2300,13 +2503,15 @@ function Admin() {
         disabled={saving}
         >
         <option value="pending">Pending</option>
-        <option value="eligible">Eligible</option>
+        <option value="eligible" disabled={entry.wallet_correction_required === true}>
+          Eligible
+        </option>
         <option value="rejected">Rejected</option>
         </select>
 
-        {entry.submission_url && (
+        {submissionHref && (
           <p>
-          <a href={entry.submission_url} target="_blank" rel="noreferrer">
+          <a href={submissionHref} target="_blank" rel="noreferrer">
           VIEW SUBMISSION
           </a>
           </p>
@@ -2319,12 +2524,13 @@ function Admin() {
         <button
         className="gold-button"
         onClick={() => deleteEntry(entry.id)}
-        disabled={saving}
+        disabled={saving || entry.wallet_correction_required === true}
         >
         DELETE PARTICIPANT
         </button>
         </section>
-      ))}
+        )
+      })}
 
       {error && (
         <p className="tracker-error">{error}</p>
@@ -2346,6 +2552,8 @@ function Admin() {
 }
 
 function TrackerPage() {
+  const registrationMode = useRegistrationMode()
+
   return (
     <Layout>
     <main className="subpage founders-page">
@@ -2358,7 +2566,7 @@ function TrackerPage() {
     <p>
     This page lists Founders 50 entries that are pending or eligible.
     Each row shows the slot number, the public wallet address recorded
-    for that entry, like, repost, comment, and Discord, and whether the
+    for that entry, like, {registrationMode === 'solana' ? 'follow, ' : ''}repost, comment, and Discord, and whether the
     entry is eligible. Notes, X handles, and emails stay off this page.
     The page cannot change a record.
     </p>
@@ -2375,8 +2583,13 @@ function TrackerPage() {
   )
 }
 
-function App() {
+function App({
+  registrationMode = 'ethereum',
+}: {
+  registrationMode?: RegistrationMode
+}) {
   return (
+    <RegistrationModeProvider mode={registrationMode}>
     <Routes>
     <Route path="/" element={<Home />} />
     <Route path="/tokenomics" element={<Tokenomics />} />
@@ -2393,6 +2606,7 @@ function App() {
     <Route path="/privacy" element={<Privacy />} />
     <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </RegistrationModeProvider>
   )
 }
 

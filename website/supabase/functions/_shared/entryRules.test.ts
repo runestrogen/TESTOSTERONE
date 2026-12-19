@@ -82,6 +82,29 @@ test("update accepts one verification change and rejects a wallet edit", () => {
   assert.deepEqual(walletEdit, { ok: false, code: "invalid" })
 })
 
+test("correct_wallet stores the EIP-55 address on the same entry", () => {
+  const result = validateAdminRequest({
+    action: "correct_wallet",
+    entryId: ENTRY_ID.toUpperCase(),
+    walletAddress: ETH_WALLET.toLowerCase(),
+  })
+
+  assert.equal(result.ok, true)
+  if (!result.ok) return
+  assert.equal(result.payload.entryId, ENTRY_ID)
+  assert.equal(result.payload.walletAddress, ETH_WALLET)
+})
+
+test("correct_wallet rejects a Solana address", () => {
+  const result = validateAdminRequest({
+    action: "correct_wallet",
+    entryId: ENTRY_ID,
+    walletAddress: "11111111111111111111111111111111",
+  })
+
+  assert.deepEqual(result, { ok: false, code: "invalid" })
+})
+
 test("delete requires a uuid", () => {
   assert.deepEqual(
     validateAdminRequest({ action: "delete", entryId: "participant-1" }),

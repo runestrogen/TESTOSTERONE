@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom"
+import { useRegistrationMode } from "../lib/registrationMode"
 
 export default function PrivacyPage() {
+  const registrationMode = useRegistrationMode()
+
   return (
     <>
       <p className="eyebrow">THE RECORD</p>
@@ -17,7 +20,7 @@ export default function PrivacyPage() {
 
       <h2>WHAT THE SITE COLLECTS</h2>
       <ul>
-        <li>A public Ethereum address, if you submit one for Founders 50.</li>
+        <li>A public {registrationMode === 'solana' ? 'Solana wallet' : 'Ethereum'} address, if you submit one for Founders 50.</li>
         <li>An X username, and an optional link to an X post.</li>
         <li>A Cloudflare Turnstile result used to reject automated registration.</li>
         <li>A hashed network address used only to rate-limit registration. The raw address is not stored in the giveaway record.</li>

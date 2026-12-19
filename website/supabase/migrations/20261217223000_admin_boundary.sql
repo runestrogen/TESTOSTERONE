@@ -1,56 +1,47 @@
--- Admin boundary for Founders 50.
+-- Admin boundary phase 1 for Founders 50.
 --
 -- This file is NOT applied to production by this change.
 -- Do not run supabase db push. Do not mark the baseline migration applied.
--- Do not run this file until the founders-50-admin edge function and the
--- website that calls it are ready to ship in the same maintenance window.
--- Applying it revokes browser table writes. The current admin screen stops
--- working until that edge function and the updated website are deployed.
+-- Deploy founders-50-admin before this file. The live website does not call
+-- that function, and the function fails closed until apply_tst_admin_entry
+-- exists.
+--
+-- This phase is additive. It does not drop the live admin policies, revoke
+-- browser table writes, force row level security on the giveaway tables,
+-- shorten public winner addresses, or narrow default privileges. The current
+-- admin screen can keep writing giveaway_entries while the new RPC is
+-- verified. Browser writes stop only in
+-- 20261217224500_admin_lockdown.sql, after a website that calls
+-- founders-50-admin is live and registration still uses the current form.
 --
 -- The baseline snapshot stays a record of the schema as it was on
 -- 2026-12-17. This migration is the later, scoped change.
 --
 -- What it does:
 -- 1. Adds an append-only admin_audit_log that client roles cannot read or edit.
--- 2. Adds apply_tst_admin_entry, executable by service_role only. The function
---    checks tst_admins, validates the payload, writes the row, and writes the
---    audit row in the same transaction.
--- 3. Shortens get_tst_public_winners to a wallet display. Full addresses stay
---    on giveaway_entries for the admin function.
--- 4. Revokes anon and authenticated table rights on the giveaway tables.
--- 5. Drops the permissive "TST admins manage *" policies. With those policies
---    gone, restoring a table grant later does not reopen browser writes.
---    postgres and service_role still bypass row level security.
--- 6. Forces row level security. Grants plus the missing client policies are
---    what stop browser clients. Bypass roles are not stopped by FORCE.
--- 7. Narrows default privileges for objects later created by postgres.
---    supabase_admin defaults are attempted and skipped with a warning if this
---    migration role is not allowed to change them.
+-- 2. Adds apply_tst_admin_entry, executable by authenticated only. The function
+--    reads the caller from auth.uid() and the assurance level from the verified
+--    JWT. It requires aal2 and tst_admins membership, ignores caller-supplied
+--    user ids and assurance flags, validates the payload, writes the row, and
+--    writes the audit row in the same transaction. service_role cannot execute
+--    this function.
+-- 3. Replaces enforce_tst_eligibility with the four published checks so the
+--    new RPC can mark an Ethereum row eligible while follow is still pending.
+-- 4. Adds a table trigger that keeps a non-Ethereum registration pending and
+--    undeletable until the wallet is corrected.
 --
--- New entries must be Ethereum addresses: 0x and 40 hex characters.
+-- Admin create requires an Ethereum address: 0x and 40 hex characters.
 -- EIP-55 is enforced by the edge functions before this function runs.
+-- The live register function still inserts through service_role until the
+-- Ethereum migration, so this file does not yet reject a non-Ethereum insert.
 -- Eligibility uses the four published checks: like, repost, wallet comment,
--- and Discord. The older follow column is no longer required.
-
-alter default privileges for role postgres in schema public
-    revoke all on tables from anon, authenticated;
-
-alter default privileges for role postgres in schema public
-    revoke all on sequences from anon, authenticated;
-
-alter default privileges for role postgres in schema public
-    revoke all on functions from public, anon, authenticated;
-
-do $defaults$
-begin
-    execute 'alter default privileges for role supabase_admin in schema public revoke all on tables from anon, authenticated';
-    execute 'alter default privileges for role supabase_admin in schema public revoke all on sequences from anon, authenticated';
-    execute 'alter default privileges for role supabase_admin in schema public revoke all on functions from public, anon, authenticated';
-exception
-    when insufficient_privilege or undefined_object then
-        raise warning 'supabase_admin default privileges were not changed. A superuser still needs to revoke anon and authenticated defaults for objects created by that role.';
-end
-$defaults$;
+-- and Discord. The older follow column remains and is no longer required.
+-- A stored address that is not Ethereum stays pending until the wallet
+-- is corrected. It cannot become eligible, its status cannot change, and
+-- it cannot be deleted. Those refusals are enforced in
+-- apply_tst_admin_entry and by a table trigger. correct_wallet replaces
+-- that address on the same row and does not delete the registration or
+-- change its status.
 
 create table public.admin_audit_log (
     id uuid not null default gen_random_uuid(),
@@ -67,7 +58,8 @@ create table public.admin_audit_log (
             'entry.list'::text,
             'entry.create'::text,
             'entry.update'::text,
-            'entry.delete'::text
+            'entry.delete'::text,
+            'entry.correct_wallet'::text
         ])
     ),
     constraint admin_audit_log_record_table_check check (
@@ -160,8 +152,10 @@ alter function public.tst_entry_audit_state(text, text, text, text, text, text, 
 revoke all on function public.tst_entry_audit_state(text, text, text, text, text, text, text, boolean)
     from public, anon, authenticated, service_role;
 
-create or replace function public.apply_tst_admin_entry(
-    p_admin_user_id uuid,
+drop function if exists public.apply_tst_admin_entry(uuid, text, jsonb);
+drop function if exists public.apply_tst_admin_entry(text, jsonb);
+
+create function public.apply_tst_admin_entry(
     p_action text,
     p_payload jsonb
 )
@@ -171,6 +165,8 @@ security definer
 set search_path to ''
 as $function$
 declare
+    v_admin_user_id uuid;
+    v_aal text;
     v_payload jsonb := coalesce(p_payload, '{}'::jsonb);
     v_entry_id uuid;
     v_entry_text text;
@@ -188,14 +184,28 @@ declare
     v_before public.giveaway_entries%rowtype;
     v_after public.giveaway_entries%rowtype;
     v_entries jsonb;
+    v_constraint text;
 begin
-    if p_admin_user_id is null
-       or not exists (
-            select 1
-            from public.tst_admins
-            where user_id = p_admin_user_id
-       )
-    then
+    -- Identity and assurance come from the request JWT that PostgREST
+    -- verified. Payload fields and function arguments are not trusted for
+    -- either value. A service-role request has no user subject, so it fails
+    -- closed even if it could execute this function.
+    v_admin_user_id := auth.uid();
+    v_aal := auth.jwt() ->> 'aal';
+
+    if v_admin_user_id is null then
+        return jsonb_build_object('ok', false, 'code', 'forbidden');
+    end if;
+
+    if v_aal is distinct from 'aal2' then
+        return jsonb_build_object('ok', false, 'code', 'mfa');
+    end if;
+
+    if not exists (
+        select 1
+        from public.tst_admins
+        where user_id = v_admin_user_id
+    ) then
         return jsonb_build_object('ok', false, 'code', 'forbidden');
     end if;
 
@@ -214,7 +224,9 @@ begin
                     'x_followed_status', e.x_followed_status,
                     'x_reposted_status', e.x_reposted_status,
                     'x_wallet_commented_status', e.x_wallet_commented_status,
-                    'discord_joined_status', e.discord_joined_status
+                    'discord_joined_status', e.discord_joined_status,
+                    'wallet_correction_required',
+                        btrim(e.wallet_address) !~ '^0x[0-9a-fA-F]{40}$'
                 )
                 order by e.submitted_at asc, e.id asc
             ),
@@ -237,7 +249,7 @@ begin
             after_state
         )
         values (
-            p_admin_user_id,
+            v_admin_user_id,
             'entry.list',
             'giveaway_entries',
             null,
@@ -293,7 +305,7 @@ begin
             after_state
         )
         values (
-            p_admin_user_id,
+            v_admin_user_id,
             'entry.create',
             'giveaway_entries',
             v_after.id,
@@ -313,6 +325,70 @@ begin
         return jsonb_build_object('ok', true, 'entryId', v_after.id);
     end if;
 
+    if p_action = 'correct_wallet' then
+        v_entry_text := lower(btrim(coalesce(v_payload->>'entryId', '')));
+        v_wallet := btrim(coalesce(v_payload->>'walletAddress', ''));
+
+        if v_entry_text !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+           or v_wallet !~ '^0x[0-9a-fA-F]{40}$' then
+            return jsonb_build_object('ok', false, 'code', 'invalid');
+        end if;
+
+        v_entry_id := v_entry_text::uuid;
+
+        select *
+        into v_before
+        from public.giveaway_entries
+        where id = v_entry_id
+        for update;
+
+        if not found then
+            return jsonb_build_object('ok', false, 'code', 'not_found');
+        end if;
+
+        update public.giveaway_entries
+        set wallet_address = v_wallet
+        where id = v_entry_id
+        returning * into v_after;
+
+        insert into public.admin_audit_log (
+            admin_user_id,
+            action,
+            record_table,
+            record_id,
+            before_state,
+            after_state
+        )
+        values (
+            v_admin_user_id,
+            'entry.correct_wallet',
+            'giveaway_entries',
+            v_after.id,
+            public.tst_entry_audit_state(
+                v_before.status,
+                v_before.x_liked_status,
+                v_before.x_followed_status,
+                v_before.x_reposted_status,
+                v_before.x_wallet_commented_status,
+                v_before.discord_joined_status,
+                v_before.wallet_address,
+                false
+            ),
+            public.tst_entry_audit_state(
+                v_after.status,
+                v_after.x_liked_status,
+                v_after.x_followed_status,
+                v_after.x_reposted_status,
+                v_after.x_wallet_commented_status,
+                v_after.discord_joined_status,
+                v_after.wallet_address,
+                false
+            )
+        );
+
+        return jsonb_build_object('ok', true);
+    end if;
+
     if p_action not in ('update', 'delete') then
         return jsonb_build_object('ok', false, 'code', 'invalid');
     end if;
@@ -326,13 +402,22 @@ begin
     v_entry_id := v_entry_text::uuid;
 
     if p_action = 'delete' then
-        delete from public.giveaway_entries
+        select *
+        into v_before
+        from public.giveaway_entries
         where id = v_entry_id
-        returning * into v_before;
+        for update;
 
         if not found then
             return jsonb_build_object('ok', false, 'code', 'not_found');
         end if;
+
+        if btrim(v_before.wallet_address) !~ '^0x[0-9a-fA-F]{40}$' then
+            return jsonb_build_object('ok', false, 'code', 'wallet_correction');
+        end if;
+
+        delete from public.giveaway_entries
+        where id = v_entry_id;
 
         insert into public.admin_audit_log (
             admin_user_id,
@@ -343,7 +428,7 @@ begin
             after_state
         )
         values (
-            p_admin_user_id,
+            v_admin_user_id,
             'entry.delete',
             'giveaway_entries',
             v_before.id,
@@ -437,6 +522,16 @@ begin
         return jsonb_build_object('ok', false, 'code', 'invalid');
     end if;
 
+    if v_status is distinct from v_before.status
+       and btrim(v_before.wallet_address) !~ '^0x[0-9a-fA-F]{40}$' then
+        return jsonb_build_object('ok', false, 'code', 'wallet_correction');
+    end if;
+
+    if v_status = 'eligible'
+       and btrim(v_before.wallet_address) !~ '^0x[0-9a-fA-F]{40}$' then
+        return jsonb_build_object('ok', false, 'code', 'wallet_correction');
+    end if;
+
     if v_status = 'eligible' and (
         v_x_liked <> 'verified'
         or v_x_reposted <> 'verified'
@@ -503,7 +598,7 @@ begin
         after_state
     )
     values (
-        p_admin_user_id,
+        v_admin_user_id,
         'entry.update',
         'giveaway_entries',
         v_after.id,
@@ -536,8 +631,15 @@ exception
     when foreign_key_violation then
         return jsonb_build_object('ok', false, 'code', 'in_use');
     when check_violation then
+        get stacked diagnostics v_constraint = constraint_name;
+        if v_constraint = 'giveaway_entries_eligible_requires_ethereum' then
+            return jsonb_build_object('ok', false, 'code', 'wallet_correction');
+        end if;
         return jsonb_build_object('ok', false, 'code', 'invalid');
     when raise_exception then
+        if sqlerrm like '%Ethereum wallet correction required%' then
+            return jsonb_build_object('ok', false, 'code', 'wallet_correction');
+        end if;
         if sqlerrm like '%requirements verified%' then
             return jsonb_build_object('ok', false, 'code', 'not_eligible');
         end if;
@@ -545,60 +647,39 @@ exception
 end;
 $function$;
 
-alter function public.apply_tst_admin_entry(uuid, text, jsonb) owner to postgres;
+alter function public.apply_tst_admin_entry(text, jsonb) owner to postgres;
 
-revoke all on function public.apply_tst_admin_entry(uuid, text, jsonb)
-    from public, anon, authenticated;
+revoke all on function public.apply_tst_admin_entry(text, jsonb)
+    from public, anon, authenticated, service_role;
 
-grant execute on function public.apply_tst_admin_entry(uuid, text, jsonb) to service_role;
+grant execute on function public.apply_tst_admin_entry(text, jsonb) to authenticated;
 
-drop function public.get_tst_public_winners();
-
-create function public.get_tst_public_winners()
-returns table(
-    wallet_display text,
-    allocation integer,
-    announced_at timestamp with time zone
-)
-language sql
-stable
-security definer
+-- The admin RPC already requires only the four published checks.
+-- Replace the older five-check trigger here so an Ethereum row can become
+-- eligible after this migration, including in the window before the
+-- Ethereum migration. The follow column stays. A non-Ethereum row still
+-- cannot change status, because of the wallet-correction trigger below.
+create or replace function public.enforce_tst_eligibility()
+returns trigger
+language plpgsql
 set search_path to ''
 as $function$
-    select
-        left(e.wallet_address, 4) || '...' || right(e.wallet_address, 4),
-        w.allocation,
-        w.announced_at
-    from public.giveaway_winners w
-    join public.giveaway_entries e
-        on e.id = w.entry_id
-    where e.status = 'eligible'
-    order by w.announced_at asc;
+begin
+    if new.status = 'eligible' and (
+        new.x_liked_status <> 'verified'
+        or new.x_reposted_status <> 'verified'
+        or new.x_wallet_commented_status <> 'verified'
+        or new.discord_joined_status <> 'verified'
+    ) then
+        raise exception
+            'A participant must have the four published requirements verified before becoming eligible.';
+    end if;
+
+    return new;
+end;
 $function$;
 
-alter function public.get_tst_public_winners() owner to postgres;
-
-revoke all on function public.get_tst_public_winners() from public, anon, authenticated, service_role;
-grant execute on function public.get_tst_public_winners() to anon, authenticated, service_role;
-
-drop policy if exists "TST admins manage entries" on public.giveaway_entries;
-drop policy if exists "TST admins manage winners" on public.giveaway_winners;
-drop policy if exists "TST admins manage claims" on public.giveaway_claims;
-
-revoke all on table public.giveaway_entries from public, anon, authenticated;
-revoke all on table public.giveaway_winners from public, anon, authenticated;
-revoke all on table public.giveaway_claims from public, anon, authenticated;
-revoke all on table public.tst_admins from public, anon, authenticated;
-
-grant all on table public.giveaway_entries to service_role;
-grant all on table public.giveaway_winners to service_role;
-grant all on table public.giveaway_claims to service_role;
-grant all on table public.tst_admins to service_role;
-
-alter table public.giveaway_entries force row level security;
-alter table public.giveaway_winners force row level security;
-alter table public.giveaway_claims force row level security;
-alter table public.tst_admins force row level security;
+alter function public.enforce_tst_eligibility() owner to postgres;
 
 revoke all on function public.enforce_tst_eligibility() from public, anon, authenticated;
 grant execute on function public.enforce_tst_eligibility() to service_role;
@@ -606,8 +687,49 @@ grant execute on function public.enforce_tst_eligibility() to service_role;
 comment on table public.admin_audit_log is
     'Append-only record of Founders 50 admin actions. Client roles have no privileges. States store verification status and a shortened wallet, not notes or a full address.';
 
-comment on function public.apply_tst_admin_entry(uuid, text, jsonb) is
-    'Service-role admin mutation. Checks tst_admins, then writes the entry and the audit row together.';
+comment on function public.apply_tst_admin_entry(text, jsonb) is
+    'Authenticated admin mutation. Requires auth.uid(), JWT aal2, and tst_admins, then writes the entry and the audit row together.';
 
-comment on function public.get_tst_public_winners() is
-    'Public winner list. wallet_display is the first four and last four characters of the entry address.';
+-- Table-level guard. apply_tst_admin_entry returns wallet_correction
+-- before it writes. This trigger also stops a direct delete or status
+-- change, including from the current browser admin screen, while the
+-- stored wallet is not an Ethereum address. correct_wallet updates only
+-- wallet_address, so this trigger does not block that correction.
+create or replace function public.enforce_tst_pending_wallet_correction()
+returns trigger
+language plpgsql
+set search_path to ''
+as $function$
+begin
+    if tg_op = 'DELETE' then
+        if btrim(old.wallet_address) !~ '^0x[0-9a-fA-F]{40}$' then
+            raise exception
+                'Ethereum wallet correction required before this registration can be removed.';
+        end if;
+        return old;
+    end if;
+
+    if btrim(old.wallet_address) !~ '^0x[0-9a-fA-F]{40}$'
+       and new.status is distinct from old.status then
+        raise exception
+            'Ethereum wallet correction required before this registration status can change.';
+    end if;
+
+    return new;
+end;
+$function$;
+
+alter function public.enforce_tst_pending_wallet_correction() owner to postgres;
+
+revoke all on function public.enforce_tst_pending_wallet_correction()
+    from public, anon, authenticated;
+grant execute on function public.enforce_tst_pending_wallet_correction() to service_role;
+
+drop trigger if exists enforce_tst_pending_wallet_correction_trigger
+    on public.giveaway_entries;
+
+create trigger enforce_tst_pending_wallet_correction_trigger
+    before delete or update of status
+    on public.giveaway_entries
+    for each row
+    execute function public.enforce_tst_pending_wallet_correction();

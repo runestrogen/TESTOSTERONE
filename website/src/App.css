@@ -525,6 +525,26 @@ footer small {
 
 /* PUBLIC PARTICIPANT TRACKER */
 
+.tracker-section {
+  margin-top: 28px;
+}
+
+.tracker-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 18px 0 8px;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.tracker-error {
+  color: #d58c83;
+}
+
 .tracker-table-wrapper {
   overflow-x: auto;
   margin-top: 18px;
@@ -1197,21 +1217,21 @@ footer small {
  * ======================================== */
 
 .glossary-page {
-  max-width: 1100px;
-  margin: 0 auto;
+  max-width: none;
 }
 
 .glossary-search {
   display: block;
-  width: 100%;
-  max-width: 600px;
-  margin: 35px 0;
-  padding: 15px 18px;
+  width: min(100%, 640px);
+  margin: 32px 0 40px;
+  padding: 16px 18px;
   border: 1px solid rgba(201, 164, 92, 0.4);
   border-radius: 5px;
   background: #151515;
   color: #f0ece4;
   font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
 }
 
 .glossary-search:focus {
@@ -1220,32 +1240,48 @@ footer small {
 
 .glossary-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 32px;
+  width: 100%;
+  align-items: stretch;
 }
 
 .glossary-entry {
-  padding: 24px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px 28px;
   border: 1px solid rgba(201, 164, 92, 0.2);
   border-radius: 6px;
   background: #111;
 }
 
-.glossary-entry h2 {
-  margin-top: 0;
+.glossary-page .glossary-entry h2 {
+  margin: 0;
   color: #d4b16e;
   font-family: "Cormorant Garamond", serif;
+  font-size: clamp(30px, 3vw, 38px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
 }
 
 .glossary-entry p {
+  margin: 0;
   color: #bcb7ad;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.75;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .glossary-entry .glossary-example {
-  padding-top: 12px;
+  margin-top: 6px;
+  padding-top: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 0.9rem;
+  font-size: 15px;
 }
 
 .glossary-example strong {
@@ -1253,9 +1289,27 @@ footer small {
 }
 
 @media (max-width: 700px) {
+  .glossary-search {
+    width: 100%;
+    margin: 28px 0 28px;
+  }
+
   .glossary-list {
     grid-template-columns: 1fr;
+    gap: 20px;
   }
+
+  .glossary-entry {
+    padding: 24px 18px;
+    gap: 12px;
+  }
+}
+
+.config-error {
+  margin: 8px 0 0;
+  color: #d58c83;
+  line-height: 1.6;
+  max-width: 62ch;
 }
 
 .markdown-document {
