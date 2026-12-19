@@ -13,5 +13,8 @@
     "directory": "./dist",
     // The live Worker returns the site for unknown paths, including /admin.
     "not_found_handling": "single-page-application"
-  }
+  },
+  // Worker Previews require this block. An empty object keeps Preview
+  // settings aligned with the production Worker settings above.
+  "previews": {}
 }
