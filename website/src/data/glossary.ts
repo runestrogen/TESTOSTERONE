@@ -169,7 +169,7 @@ export const glossary = {
         detail:
         "Burning tokens removes them from usable supply, usually by sending them to an address from which they cannot be spent. Whether this is possible depends on the token's contract.",
         example:
-        "Burning 1,000 TST would reduce the amount of TST in circulation."
+        "TST's launch plan sends Uniswap liquidity-provider tokens to a dead address. That does not burn the TST sitting in the pool."
     },
     minting: {
         title: "Minting",
@@ -258,6 +258,42 @@ export const glossary = {
         "A token contract contains the rules for balances, transfers, supply, and any additional token functionality.",
         example:
         "The TST Ethereum contract defines its name, symbol, decimals, and initial mint."
+    },
+
+    uniswap: {
+        title: "Uniswap",
+        short: "A decentralized exchange on Ethereum.",
+        detail:
+        "Uniswap lets people swap tokens through liquidity pools. TST's planned launch venue is a Uniswap v2 pool, with the initial liquidity-provider tokens sent to the burn address.",
+        example:
+        "A TST/ETH pool on Uniswap v2 would let a wallet swap ETH for TST."
+    },
+
+    mainnet: {
+        title: "Mainnet",
+        short: "The live Ethereum network.",
+        detail:
+        "Mainnet is where real transfers are recorded. A test network is for rehearsal and does not move the live token.",
+        example:
+        "TST's public launch is planned for Ethereum mainnet in January 2027."
+    },
+
+    testnet: {
+        title: "Testnet",
+        short: "A practice copy of a blockchain.",
+        detail:
+        "A testnet lets a project rehearse deployment and transactions before mainnet. Sepolia is an Ethereum testnet. A testnet rehearsal is not a launch.",
+        example:
+        "Deploying TST on Sepolia would be practice, not the January 2027 launch."
+    },
+
+    "eip-55": {
+        title: "EIP-55",
+        short: "The checksum form of an Ethereum address.",
+        detail:
+        "An Ethereum address is 0x followed by 40 hex characters. All-lowercase and all-uppercase forms are accepted. Mixed case must match the EIP-55 checksum, which makes a mistyped character easier to catch.",
+        example:
+        "A Founders 50 entry has to be an Ethereum address. A Solana address is rejected."
     },
 } as const;
 
