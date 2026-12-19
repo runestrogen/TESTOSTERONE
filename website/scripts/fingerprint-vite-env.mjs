@@ -5,9 +5,9 @@ import { loadEnv } from 'vite'
 
 const EXPECTED_BRANCH = 'website/security-community'
 const EXPECTED_URL_SHA256 =
-  '60117a014e25d437d69a74cbe9aab6041264a267b26969f600c4d6b860ad56f8'
+  '0678082d581e0e5e45ae8326335e1aed880b35eb45bb55b04b61ddcc2624c581'
 const EXPECTED_KEY_SHA256 =
-  '77cf4f11168e674081048ebea2ff9cfafb86b18e028ed58d0545ec00a4040d2f'
+  'd1071101cdcce077160409fa31dd4b15837b16c588f1324526e7541b2f2573b0'
 const MODE = 'production'
 const ENV_FILES = ['.env', '.env.local', '.env.production', '.env.production.local']
 
@@ -68,10 +68,10 @@ if (urlHash !== urlTrimmedHash || keyHash !== keyTrimmedHash) {
   stop('Vite-resolved value changes after trim; refusing to continue')
 }
 if (urlHash !== EXPECTED_URL_SHA256) {
-  stop('Vite-resolved Supabase URL fingerprint does not match the approved production fingerprint')
+  stop('Vite-resolved Supabase URL fingerprint does not match the approved rehearsal fingerprint')
 }
 if (keyHash !== EXPECTED_KEY_SHA256) {
-  stop('Vite-resolved publishable key fingerprint does not match the approved production fingerprint')
+  stop('Vite-resolved publishable key fingerprint does not match the approved rehearsal fingerprint')
 }
 
 console.log('fingerprint-vite-env: approved Vite inputs confirmed')
