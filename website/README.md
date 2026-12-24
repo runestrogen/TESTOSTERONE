@@ -1,75 +1,43 @@
-# React + TypeScript + Vite
+# TESTOSTERONE website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This is the public TESTOSTERONE site for `https://testosteronecoin.shop`.
 
-Currently, two official plugins are available:
+- Name: TESTOSTERONE
+- Token: TST
+- Tagline: Strength Is Wealth
+- Planned Ethereum launch: January 2027
+- Official contract: not deployed
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The live Founders 50 form still collects a public Solana wallet address. Do not replace this site with the Ethereum security-branch website until that backend cutover is approved and complete.
 
-## React Compiler
+## Local commands
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+From `website/`:
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm install
+npm run lint
+npx tsc -b
+npm run test:public
+npm run build
+npm run preview
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Copy `.env.example` to `.env.local` and fill the public `VITE_` names. Do not print those values. Do not put server secrets in `VITE_` variables.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Public files
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Whitepaper: `/documents/TST-WHITEPAPER-v1.0.pdf` and `.md`
+- Social preview: `/og.png`
+- Worker config: `wrangler.jsonc`
 
-```
+A production website deploy uses Wrangler against Worker `testosteronecoin` with `--keep-vars`. That deploy does not update `origin/main`. See `PUBLIC-SITE.md`, `RELEASE-CHECKLIST.md`, and `PRODUCTION-VERIFY.md`.
+
+## Not authorized by this repository note
+
+- Contract deployment
+- Token distribution
+- Liquidity
+- Database migrations
+- Edge Function changes
+- Merging the security-branch Ethereum registration cutover

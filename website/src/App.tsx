@@ -1741,7 +1741,7 @@ function Admin() {
 
     {!loading && user && authorized === false && (
       <section>
-      <p className="tracker-error">
+      <p className="tracker-error" role="alert">
       Access denied. This account is not registered as a TST administrator.
       </p>
 
@@ -1862,9 +1862,10 @@ function Admin() {
 
         {requirements.map(requirement => (
           <div className="admin-verification" key={requirement.key}>
-          <label>{requirement.label}</label>
+          <label htmlFor={`admin-${entry.id}-${requirement.key}`}>{requirement.label}</label>
 
           <select
+          id={`admin-${entry.id}-${requirement.key}`}
           value={entry[requirement.key]}
           onChange={e =>
             updateEntry(entry.id, requirement.key, e.target.value)
@@ -1880,7 +1881,9 @@ function Admin() {
 
         <h3>ENTRY STATUS</h3>
 
+        <label className="sr-only" htmlFor={`admin-${entry.id}-status`}>Entry status</label>
         <select
+        id={`admin-${entry.id}-status`}
         value={entry.status}
         onChange={e =>
           updateEntry(entry.id, 'status', e.target.value)
@@ -1915,7 +1918,7 @@ function Admin() {
       ))}
 
       {error && (
-        <p className="tracker-error">{error}</p>
+        <p className="tracker-error" role="alert">{error}</p>
       )}
 
       <button className="gold-button" onClick={handleLogout}>

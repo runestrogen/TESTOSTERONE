@@ -33,3 +33,7 @@ npm run build
 Also run `npm run lint` and `npx tsc -b`.
 
 Social preview image: `/og.png`.
+
+`public/icons.svg` is an unused Vite leftover and is not referenced by the public pages. It is left in place.
+
+The HTML shell includes a noscript fallback that links the whitepaper PDF.

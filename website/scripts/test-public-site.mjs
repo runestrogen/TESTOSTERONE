@@ -52,9 +52,12 @@ assert(app.includes("Skip to content"), "layout has a skip link");
 assert(app.includes('path="*"'), "unknown routes render a not-found page");
 assert(!app.includes("error.message"), "admin UI does not surface raw backend error messages");
 assert(app.includes("safeSubmissionHref"), "admin submission links are restricted to official X hosts");
+assert(app.includes("htmlFor={`admin-${entry.id}-${requirement.key}`}"), "admin verification controls have associated labels");
+assert(css.includes(".sr-only"), "visually hidden labels have a stylesheet rule");
 
 assert(robots.includes("Disallow: /admin"), "robots.txt keeps admin unlisted");
 assert(sitemap.includes("https://testosteronecoin.shop/whitepaper"), "sitemap includes the whitepaper");
+assert(sitemap.includes("https://testosteronecoin.shop/documents/TST-WHITEPAPER-v1.0.md"), "sitemap includes the whitepaper markdown");
 assert(headers.includes("https://ykjbcprljdtbqzqlxppc.supabase.co"), "CSP pins the production Supabase host");
 assert(!headers.includes("https://*.supabase.co"), "CSP no longer allows every Supabase host");
 
