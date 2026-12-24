@@ -30,6 +30,8 @@ const css = await read("../src/App.css");
 assert(html.includes("Strength Is Wealth"), "index has the brand title");
 assert(html.includes("og:title"), "index has Open Graph metadata");
 assert(html.includes("og:image") && html.includes("twitter:card"), "index has social preview metadata");
+assert(html.includes("fonts.googleapis.com") && html.includes("fonts.gstatic.com"), "index preconnects the published font hosts");
+assert(html.includes("<noscript>") && html.includes("/documents/TST-WHITEPAPER-v1.0.pdf"), "index has a noscript whitepaper fallback");
 assert(app.includes("PAGE_DESCRIPTIONS"), "client updates page descriptions for public routes");
 assert(app.includes("Open site menu"), "mobile menu button has an accessible name");
 assert(!html.includes("<title>website</title>"), "index title is not the Vite default");
