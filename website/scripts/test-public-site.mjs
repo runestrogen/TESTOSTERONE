@@ -45,6 +45,7 @@ assert(app.includes("20,000,000 TST"), "allocation publishes the liquidity row")
 assert(!app.includes("The category split is still open"), "tokenomics no longer says the split is open");
 assert(!app.includes("previously discussed split and the later proposal"), "terms no longer point to superseded allocation tables");
 assert(app.includes("Comment on the announcement with a public Solana wallet address."), "terms keep the live Solana registration rule");
+assert(app.includes("PROJECT TERMS") && !app.includes("THE LEGAL FRAMEWORK"), "terms page does not present itself as a legal framework");
 assert(!app.includes("will be published here when ready"), "whitepaper page is no longer a placeholder");
 assert(app.includes("/documents/TST-WHITEPAPER-v1.0.pdf"), "whitepaper page links the PDF");
 assert(app.includes("SOLANA WALLET ADDRESS"), "live registration still uses the current Solana form");

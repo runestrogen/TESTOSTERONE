@@ -615,7 +615,7 @@ function Terms() {
   return (
     <Layout>
     <main id="main" className="subpage terms-page">
-    <p className="eyebrow">THE LEGAL FRAMEWORK</p>
+    <p className="eyebrow">PROJECT TERMS</p>
 
     <h1>
     TERMS <span>& CONDITIONS.</span>
