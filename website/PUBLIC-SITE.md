@@ -30,4 +30,6 @@ npm run test:public
 npm run build
 ```
 
-`npm run lint` currently fails on pre-existing Turnstile ref and admin effect rules from `origin/main`.
+Also run `npm run lint` and `npx tsc -b`.
+
+Social preview image: `/og.png`.

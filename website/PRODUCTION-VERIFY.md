@@ -10,6 +10,7 @@ Use these checks after a website deploy. Do not print keys. Do not submit a Foun
 - `/sitemap.xml` is XML.
 - `/documents/TST-WHITEPAPER-v1.0.pdf` is `application/pdf`.
 - `/favicon.svg` is the black-and-gold mark.
+- `/og.png` is the social preview image.
 
 SPA routes such as `/whitepaper` and `/founders-50` return the HTML shell. Confirm the bundle still contains `SOLANA WALLET ADDRESS` and `founders-50-register`, and does not contain `founders-50-admin`.
 

@@ -4,7 +4,7 @@ This checklist covers the public website only. It does not authorize contract de
 
 ## Include
 
-- Public pages, whitepaper files, robots.txt, sitemap.xml, and pinned CSP
+- Public pages, whitepaper files, robots.txt, sitemap.xml, `/og.png`, and pinned CSP
 - Live Solana Founders 50 registration form
 - Existing browser admin path that production already uses
 

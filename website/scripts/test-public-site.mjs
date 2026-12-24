@@ -29,6 +29,9 @@ const css = await read("../src/App.css");
 
 assert(html.includes("Strength Is Wealth"), "index has the brand title");
 assert(html.includes("og:title"), "index has Open Graph metadata");
+assert(html.includes("og:image") && html.includes("twitter:card"), "index has social preview metadata");
+assert(app.includes("PAGE_DESCRIPTIONS"), "client updates page descriptions for public routes");
+assert(app.includes("Open site menu"), "mobile menu button has an accessible name");
 assert(!html.includes("<title>website</title>"), "index title is not the Vite default");
 assert(favicon.includes("#c9a96e") && !favicon.includes("#863bff"), "favicon uses the black-and-gold mark");
 assert(css.includes("@media (max-width: 1320px)"), "navigation collapses before the desktop links overflow");

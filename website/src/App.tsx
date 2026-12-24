@@ -167,6 +167,7 @@ function Navbar() {
     className="nav-menu-button"
     aria-expanded={menuOpen}
     aria-controls="site-navigation"
+    aria-label={menuOpen ? 'Close site menu' : 'Open site menu'}
     onClick={() => setMenuOpen((open) => !open)}
     >
     {menuOpen ? 'CLOSE' : 'MENU'}
@@ -1974,6 +1975,20 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin': 'Admin | TESTOSTERONE',
 }
 
+const PAGE_DESCRIPTIONS: Record<string, string> = {
+  '/': 'TESTOSTERONE (TST). Strength Is Wealth. Ethereum meme coin planned for January 2027. The official contract is not deployed yet.',
+  '/tokenomics': 'TESTOSTERONE tokenomics from Whitepaper v1.0. Fixed 100,000,000 TST supply. The official contract is not deployed yet.',
+  '/allocation': 'TESTOSTERONE allocation from Whitepaper v1.0: 60% public, 20% liquidity, 10% Project Development, 10% Community Treasury.',
+  '/roadmap': 'TESTOSTERONE roadmap. Planned Ethereum launch in January 2027. No official contract is deployed yet.',
+  '/whitepaper': 'TESTOSTERONE Whitepaper v1.0. Pre-launch project record. The official contract is not deployed yet.',
+  '/community': 'Official TESTOSTERONE community channels. Discord and X are the published public links.',
+  '/founders-50': 'Founders 50 registration currently uses a public Solana wallet address. Claiming follows the planned January 2027 launch.',
+  '/tracker': 'Public Founders 50 tracker. Wallet addresses are shortened. This page only reads the public record.',
+  '/glossary': 'Beginner glossary for TESTOSTERONE terms. Definitions do not describe a live token contract.',
+  '/terms': 'TESTOSTERONE Founders 50 terms. Live registration currently uses a public Solana wallet address.',
+  '/admin': 'TESTOSTERONE admin. This page is not part of the public site.',
+}
+
 function NotFound() {
   return (
     <Layout>
@@ -1993,7 +2008,24 @@ function App() {
   const location = useLocation()
 
   useEffect(() => {
-    document.title = PAGE_TITLES[location.pathname] ?? 'Page not found | TESTOSTERONE'
+    const title = PAGE_TITLES[location.pathname] ?? 'Page not found | TESTOSTERONE'
+    const description = PAGE_DESCRIPTIONS[location.pathname] ?? 'The requested path is not part of the TESTOSTERONE site.'
+    const url = `https://testosteronecoin.shop${location.pathname === '/' ? '/' : location.pathname}`
+
+    document.title = title
+
+    const setMeta = (selector: string, attribute: string, value: string) => {
+      const element = document.head.querySelector(selector)
+      if (element) element.setAttribute(attribute, value)
+    }
+
+    setMeta('meta[name="description"]', 'content', description)
+    setMeta('meta[property="og:title"]', 'content', title)
+    setMeta('meta[property="og:description"]', 'content', description)
+    setMeta('meta[property="og:url"]', 'content', url)
+    setMeta('meta[name="twitter:title"]', 'content', title)
+    setMeta('meta[name="twitter:description"]', 'content', description)
+    setMeta('link[rel="canonical"]', 'href', url)
   }, [location.pathname])
 
   return (
