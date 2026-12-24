@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:intermediate": "tsc -b && vite build --config vite.intermediate.config.ts && mv dist-intermediate/intermediate.html dist-intermediate/index.html",
     "lint": "eslint .",
     "preview": "vite preview"
   },

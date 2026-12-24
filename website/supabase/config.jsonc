@@ -501,6 +501,12 @@
       "verify_jwt": false,
       "import_map": "./functions/founders-50-register/deno.json",
       "entrypoint": "./functions/founders-50-register/index.ts"
+    },
+    "founders-50-admin": {
+      "enabled": true,
+      "verify_jwt": true,
+      "import_map": "./functions/founders-50-admin/deno.json",
+      "entrypoint": "./functions/founders-50-admin/index.ts"
     }
   }
 }
