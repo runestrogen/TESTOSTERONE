@@ -1,0 +1,15 @@
+{
+  // Updates the existing Worker named testosteronecoin.
+  // Custom domains stay attached in Cloudflare. This file does not
+  // declare routes or domains.
+  "name": "testosteronecoin",
+  "account_id": "b3d0ca8252c9598440b161327b49e0a6",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "previews": {}
+}

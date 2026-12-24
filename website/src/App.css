@@ -28,6 +28,30 @@ a {
   text-decoration: none;
 }
 
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 40;
+  padding: 8px 12px;
+  background: #c9a96e;
+  color: #090909;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #c9a96e;
+  outline-offset: 3px;
+}
+
 /* NAVIGATION */
 
 .navbar {
@@ -558,7 +582,15 @@ footer small {
 
 /* RESPONSIVE LAYOUT */
 
-@media (max-width: 750px) {
+.glossary-search-label {
+  display: block;
+  margin: 18px 0 8px;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 1320px) {
   .navbar {
     height: auto;
     min-height: 80px;
@@ -593,7 +625,9 @@ footer small {
     padding: 11px 13px;
     font-size: 9px;
   }
+}
 
+@media (max-width: 750px) {
   .hero {
     padding: 100px 8% 90px;
     flex-direction: column;

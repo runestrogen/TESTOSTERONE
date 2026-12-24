@@ -2,8 +2,9 @@ import CryptoTerm from "./components/CryptoTerm";
 import { glossary } from "./data/glossary";
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Link, Routes, Route, Navigate } from 'react-router-dom'
+import { Link, Routes, Route, useLocation } from 'react-router-dom'
 import { supabase } from './lib/supabase'
+import { safeSubmissionHref } from './lib/safeSubmissionHref'
 import './App.css'
 
 type VerificationStatus = 'pending' | 'verified' | 'rejected'
@@ -49,7 +50,9 @@ function TurnstileWidget({
   const widgetIdRef = useRef<string | null>(null)
   const onTokenRef = useRef(onToken)
 
-  onTokenRef.current = onToken
+  useEffect(() => {
+    onTokenRef.current = onToken
+  }, [onToken])
 
   useEffect(() => {
     const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
@@ -131,7 +134,7 @@ function Navbar() {
       if (event.matches) setMenuOpen(false)
     }
 
-    const desktop = window.matchMedia('(min-width: 751px)')
+    const desktop = window.matchMedia('(min-width: 1321px)')
     desktop.addEventListener('change', closeOnDesktop)
 
     return () => desktop.removeEventListener('change', closeOnDesktop)
@@ -177,6 +180,7 @@ function Navbar() {
     <Link to="/" onClick={closeMenu}>HOME</Link>
     <Link to="/tokenomics" onClick={closeMenu}>TOKENOMICS</Link>
     <Link to="/allocation" onClick={closeMenu}>ALLOCATION</Link>
+    <Link to="/whitepaper" onClick={closeMenu}>WHITEPAPER</Link>
     <Link to="/roadmap" onClick={closeMenu}>ROADMAP</Link>
     <Link to="/community" onClick={closeMenu}>COMMUNITY</Link>
     <Link to="/terms" onClick={closeMenu}>TERMS</Link>
@@ -203,6 +207,7 @@ function Footer() {
 function Layout({ children }: { children: ReactNode }) {
   return (
     <>
+    <a className="skip-link" href="#main">Skip to content</a>
     <Navbar />
     {children}
     <Footer />
@@ -213,7 +218,7 @@ function Layout({ children }: { children: ReactNode }) {
 function Home() {
   return (
     <Layout>
-    <main>
+    <main id="main">
     <section className="hero">
     <div className="hero-content">
     <p className="eyebrow">THE CURRENCY OF CONVICTION</p>
@@ -294,7 +299,7 @@ function Home() {
 function Tokenomics() {
   return (
     <Layout>
-    <main className="subpage">
+    <main id="main" className="subpage">
     <p className="eyebrow">THE ECONOMICS</p>
     <h1>
     TOKEN<span>OMICS.</span>
@@ -303,9 +308,17 @@ function Tokenomics() {
     <p>100,000,000 TST — fixed total supply.</p>
 
     <p>
-    Category percentages are recorded on the
-    <Link className="text-button" to="/allocation">allocation page</Link>.
-    The agreed supply is published there. The category split is still open.
+    Whitepaper v1.0 records 60,000,000 TST public distribution, 20,000,000 TST
+    liquidity, 10,000,000 TST Project Development, and 10,000,000 TST Community
+    Treasury. Founders 50 is 500,000 TST inside Project Development. The
+    contract is not deployed, and no official address is published.
+    </p>
+
+    <p>
+    The four allocation rows are on the
+    <Link className="text-button" to="/allocation">allocation page</Link>
+    and in the
+    <Link className="text-button" to="/whitepaper">whitepaper</Link>.
     </p>
 
     <p>
@@ -339,56 +352,102 @@ function Tokenomics() {
 function Allocation() {
   return (
     <Layout>
-    <main className="subpage allocation-page">
+    <main id="main" className="subpage allocation-page">
     <p className="eyebrow">THE DISTRIBUTION</p>
     <h1>
     TOKEN <span>ALLOCATION.</span>
     </h1>
 
     <p>
-    The agreed <CryptoTerm term="total-supply" /> is 100,000,000 TST.
-    Additional minting is disabled. The category split is still open.
-    Each table below keeps the status of that discussion.
+    Whitepaper v1.0, published by NORTHSOL COLLECTIVE, fixes the
+    <CryptoTerm term="total-supply" /> at 100,000,000 TST.
+    Additional minting is disabled. There is no personal founder wallet.
+    The four categories below are the record.
     </p>
 
     <div className="token-stats">
     <div>
-    <strong>100M</strong>
-    <span>TOTAL SUPPLY</span>
+    <strong>60M</strong>
+    <span>PUBLIC DISTRIBUTION</span>
     </div>
 
     <div>
-    <strong>FIXED</strong>
-    <span>MINTING DISABLED</span>
+    <strong>20M</strong>
+    <span>UNISWAP V2 LIQUIDITY</span>
     </div>
 
     <div>
-    <strong>500K</strong>
-    <span>FOUNDERS 50, INSIDE THE SUPPLY</span>
+    <strong>10M</strong>
+    <span>PROJECT DEVELOPMENT</span>
+    </div>
+
+    <div>
+    <strong>10M</strong>
+    <span>COMMUNITY TREASURY</span>
     </div>
     </div>
+
+    <p>
+    Founders 50 is 500,000 TST inside the 10,000,000 Project Development
+    allocation. It is not a fifth category.
+    </p>
 
     <section>
-    <h2>AGREED</h2>
-    <ul className="allocation-list">
-    <li>Total supply: 100,000,000 TST.</li>
-    <li>Additional minting is disabled.</li>
-    <li>A community allocation was selected.</li>
-    <li>A creator-managed treasury was accepted.</li>
-    <li>A fair public launch was accepted as the launch approach.</li>
-    </ul>
-    <p>
-    These decisions name the approach. The percentage for each category
-    remains open.
-    </p>
+    <h2>THE RECORD</h2>
+    <div className="allocation-table-wrap">
+    <table className="allocation-table">
+    <caption>TST allocation from Whitepaper v1.0. Total 100,000,000.</caption>
+    <thead>
+    <tr>
+    <th scope="col">Category</th>
+    <th scope="col">Amount</th>
+    <th scope="col">Share</th>
+    <th scope="col">Rule</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>Public distribution</td>
+    <td>60,000,000 TST</td>
+    <td>60%</td>
+    <td>Fair public launch on Ethereum mainnet</td>
+    </tr>
+    <tr>
+    <td><CryptoTerm term="liquidity" /></td>
+    <td>20,000,000 TST</td>
+    <td>20%</td>
+    <td>Uniswap v2 pool. The LP tokens, which are not TST, are planned to be burned. The TST stays in the pool.</td>
+    </tr>
+    <tr>
+    <td>Project Development</td>
+    <td>10,000,000 TST</td>
+    <td>10%</td>
+    <td>NORTHSOL COLLECTIVE, 24 months. Includes Founders 50</td>
+    </tr>
+    <tr>
+    <td>Community Treasury</td>
+    <td>10,000,000 TST</td>
+    <td>10%</td>
+    <td>2,000,000 TST per year spending cap</td>
+    </tr>
+    </tbody>
+    </table>
+    </div>
     </section>
 
     <section>
     <h2>FOUNDERS 50</h2>
     <p>
-    The campaign reserves 500,000 TST: 50 participants at 10,000 TST each.
-    Those tokens are included in the 100,000,000 supply. Their category
-    waits for an agreed split.
+    Founders 50 is 500,000 TST inside Project Development: 50 participants
+    at 10,000 TST each. Each place is planned to vest at 1,000 TST per month
+    for 10 months. Unclaimed tokens return to the Community Treasury after a
+    12-month claim window.
+    </p>
+    <p>
+    Whitepaper v1.0 describes Ethereum receiving addresses for the later
+    claim. The live registration form on this website still collects the
+    current campaign wallet format. Those two states are different until the
+    registration cutover is complete.
     </p>
     <p>
     Eligibility and the published schedule are on the
@@ -399,107 +458,19 @@ function Allocation() {
     </section>
 
     <section>
-    <h2>PREVIOUSLY DISCUSSED</h2>
-    <p>
-    This two-part split was discussed. Its status is previously discussed,
-    and a final agreement is still open.
-    </p>
-    <div className="allocation-table-wrap">
-    <table className="allocation-table">
-    <caption>Previously discussed allocation. Final agreement still open.</caption>
-    <thead>
-    <tr>
-    <th scope="col">Category</th>
-    <th scope="col">Allocation</th>
-    <th scope="col">Share</th>
-    <th scope="col">Status</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr>
-    <td>Owner / Creator</td>
-    <td>80,000,000 TST</td>
-    <td>80%</td>
-    <td>Previously discussed</td>
-    </tr>
-    <tr>
-    <td>Community Treasury</td>
-    <td>20,000,000 TST</td>
-    <td>20%</td>
-    <td>Previously discussed</td>
-    </tr>
-    <tr>
-    <td>Total</td>
-    <td>100,000,000 TST</td>
-    <td>100%</td>
-    <td>Previously discussed</td>
-    </tr>
-    </tbody>
-    </table>
-    </div>
-    </section>
-
-    <section>
-    <h2>PROPOSAL</h2>
-    <p>
-    This diversified split is a proposal. Its status is proposal.
-    </p>
-    <div className="allocation-table-wrap">
-    <table className="allocation-table">
-    <caption>Diversified allocation proposal. Adoption still open.</caption>
-    <thead>
-    <tr>
-    <th scope="col">Category</th>
-    <th scope="col">Allocation</th>
-    <th scope="col">Share</th>
-    <th scope="col">Status</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr>
-    <td>Public distribution</td>
-    <td>40,000,000 TST</td>
-    <td>40%</td>
-    <td>Proposal</td>
-    </tr>
-    <tr>
-    <td><CryptoTerm term="liquidity" /></td>
-    <td>25,000,000 TST</td>
-    <td>25%</td>
-    <td>Proposal</td>
-    </tr>
-    <tr>
-    <td>Community treasury</td>
-    <td>15,000,000 TST</td>
-    <td>15%</td>
-    <td>Proposal</td>
-    </tr>
-    <tr>
-    <td>Ecosystem development</td>
-    <td>10,000,000 TST</td>
-    <td>10%</td>
-    <td>Proposal</td>
-    </tr>
-    <tr>
-    <td>Project reserve</td>
-    <td>10,000,000 TST</td>
-    <td>10%</td>
-    <td>Proposal</td>
-    </tr>
-    <tr>
-    <td>Total</td>
-    <td>100,000,000 TST</td>
-    <td>100%</td>
-    <td>Proposal</td>
-    </tr>
-    </tbody>
-    </table>
-    </div>
+    <h2>WHAT IS NOT LIVE</h2>
+    <ul className="allocation-list">
+    <li>No official TST contract is deployed.</li>
+    <li>No Uniswap pool or LP burn has happened.</li>
+    <li>Project wallet addresses are published on launch day. None are live yet.</li>
+    <li>This page does not publish a circulating-supply number.</li>
+    </ul>
     </section>
 
     <p>
-    A confirmed category split will be published on this page when it is agreed.
-    This page is a project record and still needs professional legal review.
+    Earlier splits discussed before Whitepaper v1.0 are superseded by the
+    table on this page. The full document is the
+    <Link className="text-button" to="/whitepaper">whitepaper</Link>.
     </p>
     </main>
     </Layout>
@@ -509,7 +480,7 @@ function Allocation() {
 function Roadmap() {
   return (
     <Layout>
-    <main className="subpage">
+    <main id="main" className="subpage">
     <p className="eyebrow">THE JOURNEY</p>
     <h1>
     THE <span>ROADMAP.</span>
@@ -543,12 +514,35 @@ function Roadmap() {
 function Whitepaper() {
   return (
     <Layout>
-    <main className="subpage">
+    <main id="main" className="subpage">
     <p className="eyebrow">THE DOCUMENTATION</p>
     <h1>
     THE <span>WHITEPAPER.</span>
     </h1>
-    <p>The official whitepaper will be published here when ready.</p>
+    <p>
+    Whitepaper v1.0 is the current project record from NORTHSOL COLLECTIVE.
+    It is a pre-launch document. The TST contract is not deployed, and no
+    official address is published.
+    </p>
+    <p>
+    Planned Ethereum mainnet launch: January 2027. Holding TST does not
+    promise profits, price targets, or financial returns.
+    </p>
+    <p>
+    <a className="gold-button" href="/documents/TST-WHITEPAPER-v1.0.pdf">
+    DOWNLOAD THE PDF
+    </a>
+    </p>
+    <p>
+    <a className="text-button" href="/documents/TST-WHITEPAPER-v1.0.md">
+    Read the Markdown source
+    </a>
+    </p>
+    <p>
+    The live Founders 50 form still uses the current campaign registration
+    path. Whitepaper v1.0 describes the planned Ethereum claim address.
+    Check the Founders 50 page for the form that is actually open.
+    </p>
     </main>
     </Layout>
   )
@@ -570,7 +564,7 @@ function Glossary() {
 
   return (
     <Layout>
-    <main className="subpage glossary-page">
+    <main id="main" className="subpage glossary-page">
     <p className="eyebrow">THE KNOWLEDGE BASE</p>
 
     <h1>
@@ -582,7 +576,11 @@ function Glossary() {
     of blockchain, tokens, trading, and the TST ecosystem.
     </p>
 
+    <label className="glossary-search-label" htmlFor="glossary-search">
+    Search glossary terms
+    </label>
     <input
+    id="glossary-search"
     type="search"
     className="glossary-search"
     placeholder="Search crypto terms..."
@@ -615,7 +613,7 @@ function Glossary() {
 function Terms() {
   return (
     <Layout>
-    <main className="subpage terms-page">
+    <main id="main" className="subpage terms-page">
     <p className="eyebrow">THE LEGAL FRAMEWORK</p>
 
     <h1>
@@ -685,17 +683,17 @@ function Terms() {
       <section>
       <h2>03. Token Allocation</h2>
       <p>
-      The agreed total supply is 100,000,000 TST. Additional
-      minting is disabled. A community allocation, a
-      creator-managed treasury, and a fair public launch
-      were accepted. Those decisions leave the percentage
-      for each category open.
+      Whitepaper v1.0 records a fixed supply of 100,000,000 TST.
+      Additional minting is disabled. The four categories are
+      60,000,000 TST public distribution, 20,000,000 TST liquidity,
+      10,000,000 TST Project Development, and 10,000,000 TST
+      Community Treasury.
       </p>
       <p>
       The Founders 50 campaign reserves 500,000 TST inside
-      that supply. The <Link to="/allocation">allocation page</Link> records
-      the previously discussed split and the later proposal,
-      each with its current status.
+      Project Development. The <Link to="/allocation">allocation page</Link> records
+      those four rows. No official contract, pool, or wallet
+      address is live yet.
       </p>
       </section>
 
@@ -990,7 +988,7 @@ function Terms() {
 function Community() {
   return (
     <Layout>
-    <main className="subpage community-page">
+    <main id="main" className="subpage community-page">
     <p className="eyebrow">JOIN THE MOVEMENT</p>
 
     <h1>
@@ -1029,9 +1027,9 @@ function Community() {
     Join the Founders 50 campaign and follow the first chapter of
     the TESTOSTERONE community.
     </p>
-    <a className="text-button" href="/founders-50">
+    <Link className="text-button" to="/founders-50">
     EXPLORE FOUNDERS 50 ↗
-    </a>
+    </Link>
     </section>
     </main>
     </Layout>
@@ -1216,7 +1214,7 @@ function Founders50() {
       })
 
       if (registrationSupabaseError) {
-        let message = registrationSupabaseError.message
+        let message = 'Registration could not be completed. Please try again.'
 
         if (
           'context' in registrationSupabaseError &&
@@ -1229,7 +1227,9 @@ function Founders50() {
 
           if (
             responseBody &&
-            typeof responseBody.error === 'string'
+            typeof responseBody.error === 'string' &&
+            responseBody.error.length > 0 &&
+            responseBody.error.length <= 180
           ) {
             message = responseBody.error
           }
@@ -1265,7 +1265,7 @@ function Founders50() {
 
   return (
     <Layout>
-    <main className="subpage founders-page">
+    <main id="main" className="subpage founders-page">
     <p className="eyebrow">THE FIRST 50</p>
 
     <h1>
@@ -1454,7 +1454,7 @@ function Admin() {
 
       if (!active) return
 
-        if (error) setError(error.message)
+        if (error) setError('Administrator session could not be checked.')
           setUser(data.session?.user ?? null)
           setLoading(false)
     }
@@ -1489,7 +1489,7 @@ function Admin() {
       if (!active) return
 
         if (error) {
-          setError(error.message)
+          setError('Administrator permissions could not be verified.')
           setAuthorized(false)
         } else {
           setAuthorized(data === true)
@@ -1513,7 +1513,7 @@ function Admin() {
     .order('submitted_at', { ascending: true })
 
     if (error) {
-      setError(error.message)
+      setError('Participant records could not be loaded.')
     } else {
       setEntries((data ?? []) as AdminEntry[])
     }
@@ -1522,8 +1522,29 @@ function Admin() {
   }
 
   useEffect(() => {
-    if (authorized === true) {
-      loadEntries()
+    if (authorized !== true) return
+
+    let active = true
+
+    async function loadAuthorizedEntries() {
+      const { data, error } = await supabase
+      .from('giveaway_entries')
+      .select('*')
+      .order('submitted_at', { ascending: true })
+
+      if (!active) return
+
+      if (error) {
+        setError('Participant records could not be loaded.')
+      } else {
+        setEntries((data ?? []) as AdminEntry[])
+      }
+    }
+
+    void loadAuthorizedEntries()
+
+    return () => {
+      active = false
     }
   }, [authorized])
 
@@ -1537,14 +1558,14 @@ function Admin() {
       },
     })
 
-    if (error) setError(error.message)
+    if (error) setError('GitHub sign-in could not be started.')
   }
 
   async function handleLogout() {
     const { error } = await supabase.auth.signOut()
 
     if (error) {
-      setError(error.message)
+      setError('Sign-out could not be completed.')
       return
     }
 
@@ -1583,7 +1604,7 @@ function Admin() {
     })
 
     if (error) {
-      setError(error.message)
+      setError('The participant could not be added.')
     } else {
       setWallet('')
       setHandle('')
@@ -1658,7 +1679,7 @@ function Admin() {
     .eq('id', id)
 
     if (error) {
-      setError(error.message)
+      setError('The participant record could not be updated.')
     } else {
       await loadEntries()
     }
@@ -1679,7 +1700,7 @@ function Admin() {
       .eq('id', id)
 
       if (error) {
-        setError(error.message)
+        setError('The participant record could not be deleted.')
       } else {
         await loadEntries()
       }
@@ -1693,7 +1714,7 @@ function Admin() {
 
   return (
     <Layout>
-    <main className="subpage admin-page">
+    <main id="main" className="subpage admin-page">
     <p className="eyebrow">RESTRICTED ACCESS</p>
 
     <h1>
@@ -1870,9 +1891,9 @@ function Admin() {
         <option value="rejected">Rejected</option>
         </select>
 
-        {entry.submission_url && (
+        {safeSubmissionHref(entry.submission_url) && (
           <p>
-          <a href={entry.submission_url} target="_blank" rel="noreferrer">
+          <a href={safeSubmissionHref(entry.submission_url) ?? undefined} target="_blank" rel="noopener noreferrer">
           VIEW SUBMISSION
           </a>
           </p>
@@ -1914,7 +1935,7 @@ function Admin() {
 function TrackerPage() {
   return (
     <Layout>
-    <main className="subpage founders-page">
+    <main id="main" className="subpage founders-page">
     <p className="eyebrow">PUBLIC RECORD</p>
 
     <h1>
@@ -1939,7 +1960,42 @@ function TrackerPage() {
   )
 }
 
+const PAGE_TITLES: Record<string, string> = {
+  '/': 'TESTOSTERONE | Strength Is Wealth',
+  '/tokenomics': 'Tokenomics | TESTOSTERONE',
+  '/allocation': 'Allocation | TESTOSTERONE',
+  '/roadmap': 'Roadmap | TESTOSTERONE',
+  '/whitepaper': 'Whitepaper | TESTOSTERONE',
+  '/community': 'Community | TESTOSTERONE',
+  '/founders-50': 'Founders 50 | TESTOSTERONE',
+  '/tracker': 'Tracker | TESTOSTERONE',
+  '/glossary': 'Glossary | TESTOSTERONE',
+  '/terms': 'Terms | TESTOSTERONE',
+  '/admin': 'Admin | TESTOSTERONE',
+}
+
+function NotFound() {
+  return (
+    <Layout>
+    <main id="main" className="subpage">
+    <p className="eyebrow">NOT FOUND</p>
+    <h1>
+    THIS PAGE IS <span>NOT HERE.</span>
+    </h1>
+    <p>The requested path is not part of the TESTOSTERONE site.</p>
+    <Link className="gold-button" to="/">RETURN HOME</Link>
+    </main>
+    </Layout>
+  )
+}
+
 function App() {
+  const location = useLocation()
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[location.pathname] ?? 'Page not found | TESTOSTERONE'
+  }, [location.pathname])
+
   return (
     <Routes>
     <Route path="/" element={<Home />} />
@@ -1950,10 +2006,10 @@ function App() {
     <Route path="/community" element={<Community />} />
     <Route path="/founders-50" element={<Founders50 />} />
     <Route path="/tracker" element={<TrackerPage />} />
-    <Route path="/admin" element={<Admin />} />
-    <Route path="*" element={<Navigate to="/" replace />} />
     <Route path="/glossary" element={<Glossary />} />
     <Route path="/terms" element={<Terms />} />
+    <Route path="/admin" element={<Admin />} />
+    <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }
