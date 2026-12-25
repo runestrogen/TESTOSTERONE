@@ -39,6 +39,8 @@ assert(favicon.includes("#c9a96e") && !favicon.includes("#863bff"), "favicon use
 assert(css.includes("@media (max-width: 1320px)"), "navigation collapses before the desktop links overflow");
 assert(app.includes("glossary-search"), "glossary search has an accessible label");
 assert(!app.includes("registrationSupabaseError.message"), "registration does not surface the Supabase client error string");
+assert(app.includes("publicRegistrationError"), "registration maps server errors through an allowlist");
+assert(!app.includes("responseBody.error.length <= 180"), "registration does not trust any short server error string");
 
 assert(app.includes("60,000,000 TST"), "allocation publishes the whitepaper public row");
 assert(app.includes("20,000,000 TST"), "allocation publishes the liquidity row");

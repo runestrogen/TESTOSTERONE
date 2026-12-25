@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:public": "node scripts/test-public-site.mjs && node --experimental-strip-types scripts/test-safe-submission-href.mjs"
+    "test:public": "node scripts/test-public-site.mjs && node --experimental-strip-types scripts/test-safe-submission-href.mjs && node --experimental-strip-types scripts/test-registration-error.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

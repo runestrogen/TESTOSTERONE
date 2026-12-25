@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, Routes, Route, useLocation } from 'react-router-dom'
 import { supabase } from './lib/supabase'
+import { publicRegistrationError } from './lib/registrationError'
 import { safeSubmissionHref } from './lib/safeSubmissionHref'
 import './App.css'
 
@@ -1226,14 +1227,7 @@ function Founders50() {
           .json()
           .catch(() => null)
 
-          if (
-            responseBody &&
-            typeof responseBody.error === 'string' &&
-            responseBody.error.length > 0 &&
-            responseBody.error.length <= 180
-          ) {
-            message = responseBody.error
-          }
+          message = publicRegistrationError(responseBody?.error)
         }
 
         setRegistrationError(message)
